@@ -46,13 +46,9 @@
         </div>
 
         <div class="form-group" id="clientSelectGroup" style="display:none">
-          <label for="clientSelect">Choisir le compte client</label>
+          <label for="clientSelect">Choisir le compte client (ou tapez le nom)</label>
           <div class="input-wrapper">
-            <select id="clientSelect">
-              <option value="Ali">Ali</option>
-              <option value="Sonia">Sonia</option>
-              <option value="Mehdi">Mehdi</option>
-            </select>
+            <input type="text" id="clientSelect" placeholder="Ali" value="Ali" autocomplete="username">
           </div>
         </div>
 
@@ -83,7 +79,7 @@
         </div>
 
         <div class="credentials-hint" id="credHint">
-          <strong>🔑 Accès Test</strong>
+          <strong>🔑 Accès Test API</strong>
           <div class="hint-row">
             <span>Admin: <strong>Admin / admin123</strong></span>
             <span>Client: <strong>Ali / ali123</strong></span>
@@ -104,6 +100,16 @@
             <span class="input-icon" id="iconRegUser"></span>
           </div>
           <div class="field-hint" id="hintRegUser"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="regRole">Rôle</label>
+          <div class="input-wrapper">
+            <select id="regRole" style="width:100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);">
+              <option value="client">Client</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
         </div>
 
         <div class="form-group">
@@ -173,721 +179,166 @@
 
 <script>
 // =============================================================
-// DATA
+// LOGIN & REGISTER API INTEGRATION
 // =============================================================
-const USERS = {
-  Admin:  { mdp: 'admin123',  role: 'admin'  },
-  Ali:    { mdp: 'ali123',    role: 'client' },
-  Sonia:  { mdp: 'sonia123', role: 'client' },
-  Mehdi:  { mdp: 'mehdi123', role: 'client' },
-};
 
-let registeredUsers = {};
-
-const EMOJIS = { Lait:'🥛', Pain:'🍞', Jus_Orange:'🍊', Chocolat:'🍫', Eau:'💧', Beurre:'🧈' };
-
-let produits = [
-  { nom:'Lait',        prix:1.5,  qte:10 },
-  { nom:'Pain',        prix:0.8,  qte:15 },
-  { nom:'Jus_Orange',  prix:2.3,  qte:2  },
-  { nom:'Chocolat',    prix:1.9,  qte:8  },
-  { nom:'Eau',         prix:0.5,  qte:20 },
-  { nom:'Beurre',      prix:3.2,  qte:5  },
-];
-
-let commandes = [];
-let panier    = [];
-let currentUser = null;
-let currentRole = null;
 let selectedRole = 'admin';
 
-// Load saved users from localStorage
-try {
-  const saved = localStorage.getItem('sm_registered');
-  if (saved) registeredUsers = JSON.parse(saved);
-} catch (e) { /* ignore */ }
-
-// =============================================================
-// INPUT VALIDATION
-// =============================================================
-function setFieldState(inputId, iconId, hintId, state, message) {
-  const input = document.getElementById(inputId);
-  const icon  = document.getElementById(iconId);
-  const hint  = document.getElementById(hintId);
-
-  input.classList.remove('error', 'success');
-
-  if (state === 'error') {
-    input.classList.add('error');
-    if (icon) { icon.textContent = '✕'; icon.className = 'input-icon icon-error visible'; }
-    if (hint) { hint.textContent = '⚠ ' + message; hint.className = 'field-hint error visible'; }
-  } else if (state === 'success') {
-    input.classList.add('success');
-    if (icon) { icon.textContent = '✓'; icon.className = 'input-icon icon-success visible'; }
-    if (hint) { hint.textContent = message || ''; hint.className = 'field-hint success visible'; }
+function setRole(role) {
+  selectedRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.role-btn[data-role="${role}"]`).classList.add('active');
+  
+  if (role === 'admin') {
+    document.getElementById('adminNameGroup').style.display = 'block';
+    document.getElementById('clientSelectGroup').style.display = 'none';
   } else {
-    if (icon) { icon.textContent = ''; icon.className = 'input-icon'; }
-    if (hint) { hint.textContent = ''; hint.className = 'field-hint'; }
+    document.getElementById('adminNameGroup').style.display = 'none';
+    document.getElementById('clientSelectGroup').style.display = 'block';
   }
 }
 
-function validateLoginUsername() {
-  const el = document.getElementById('loginNom');
-  const v = el.value.trim();
-  if (!v) { setFieldState('loginNom','iconUser','hintUser','error','Le nom d\'utilisateur est requis.'); return false; }
-  if (v.length < 2) { setFieldState('loginNom','iconUser','hintUser','error','Au moins 2 caractères.'); return false; }
-  if (!/^[a-zA-Z0-9_\-\s]+$/.test(v)) { setFieldState('loginNom','iconUser','hintUser','error','Caractères invalides.'); return false; }
-  setFieldState('loginNom','iconUser','hintUser','success','');
-  return true;
+function showView(view) {
+  document.querySelectorAll('.form-view').forEach(v => {
+    v.classList.remove('active');
+  });
+  document.getElementById(`view-${view}`).classList.add('active');
 }
 
-function validateLoginPassword() {
-  const el = document.getElementById('loginMdp');
-  const v = el.value;
-  if (!v) { setFieldState('loginMdp','iconPass','hintPass','error','Le mot de passe est requis.'); return false; }
-  if (v.length < 4) { setFieldState('loginMdp','iconPass','hintPass','error','Au moins 4 caractères.'); return false; }
-  setFieldState('loginMdp','iconPass','hintPass','success','');
-  return true;
-}
-
-function validateRegisterUsername() {
-  const el = document.getElementById('regNom');
-  const v = el.value.trim();
-  if (!v) { setFieldState('regNom','iconRegUser','hintRegUser','error','Le nom d\'utilisateur est requis.'); return false; }
-  if (v.length < 2) { setFieldState('regNom','iconRegUser','hintRegUser','error','Au moins 2 caractères.'); return false; }
-  if (!/^[a-zA-Z0-9_\-]+$/.test(v)) { setFieldState('regNom','iconRegUser','hintRegUser','error','Lettres, chiffres, tirets seulement.'); return false; }
-  if (USERS[v] || registeredUsers[v]) { setFieldState('regNom','iconRegUser','hintRegUser','error','Ce nom est déjà pris.'); return false; }
-  setFieldState('regNom','iconRegUser','hintRegUser','success','✓ Disponible');
-  return true;
-}
-
-function validateRegisterPassword() {
-  const el = document.getElementById('regMdp');
-  const v = el.value;
-  if (!v) { setFieldState('regMdp','iconRegPass',null,'error',''); updateStrength(''); return false; }
-  if (v.length < 4) { setFieldState('regMdp','iconRegPass',null,'error',''); updateStrength(v); return false; }
-  setFieldState('regMdp','iconRegPass',null,'','');
-  updateStrength(v);
-  return true;
-}
-
-function validateRegisterConfirm() {
-  const pwd = document.getElementById('regMdp').value;
-  const el  = document.getElementById('regMdpConfirm');
-  const v   = el.value;
-  if (!v) { setFieldState('regMdpConfirm','iconRegConfirm','hintRegConfirm','error','Confirmez votre mot de passe.'); return false; }
-  if (v !== pwd) { setFieldState('regMdpConfirm','iconRegConfirm','hintRegConfirm','error','Les mots de passe ne correspondent pas.'); return false; }
-  setFieldState('regMdpConfirm','iconRegConfirm','hintRegConfirm','success','✓ Correspond');
-  return true;
-}
-
-// Real-time validation
-document.addEventListener('DOMContentLoaded', function() {
-  document.getElementById('loginNom').addEventListener('blur', validateLoginUsername);
-  document.getElementById('loginNom').addEventListener('input', function() { if (this.value.trim()) validateLoginUsername(); else setFieldState('loginNom','iconUser','hintUser','',''); });
-  document.getElementById('loginMdp').addEventListener('blur', validateLoginPassword);
-  document.getElementById('loginMdp').addEventListener('input', function() { if (this.value) validateLoginPassword(); else setFieldState('loginMdp','iconPass','hintPass','',''); });
-  document.getElementById('regNom').addEventListener('blur', validateRegisterUsername);
-  document.getElementById('regNom').addEventListener('input', function() { if (this.value.trim()) validateRegisterUsername(); else setFieldState('regNom','iconRegUser','hintRegUser','',''); });
-  document.getElementById('regMdp').addEventListener('blur', validateRegisterPassword);
-  document.getElementById('regMdp').addEventListener('input', function() { validateRegisterPassword(); });
-  document.getElementById('regMdpConfirm').addEventListener('blur', validateRegisterConfirm);
-  document.getElementById('regMdpConfirm').addEventListener('input', function() { if (this.value) validateRegisterConfirm(); else setFieldState('regMdpConfirm','iconRegConfirm','hintRegConfirm','',''); });
-
-  // Remember me: restore saved login
-  try {
-    const savedUser = localStorage.getItem('sm_remember_user');
-    const savedPass = localStorage.getItem('sm_remember_pass');
-    if (savedUser && savedPass) {
-      document.getElementById('loginNom').value = savedUser;
-      document.getElementById('loginMdp').value = savedPass;
-      document.getElementById('rememberMe').checked = true;
-    }
-  } catch (e) { /* ignore */ }
-  initTheme();
-});
-
-// =============================================================
-// PASSWORD STRENGTH
-// =============================================================
-function updateStrength(pwd) {
-  const segs = [document.getElementById('seg1'), document.getElementById('seg2'), document.getElementById('seg3'), document.getElementById('seg4')];
-  const label = document.getElementById('strengthLabel');
-
-  let score = 0;
-  if (pwd.length >= 4) score++;
-  if (pwd.length >= 8) score++;
-  if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
-  if (/\d/.test(pwd) || /[^a-zA-Z0-9]/.test(pwd)) score++;
-
-  const levels = [
-    { color: '#e2e8f0', text: '' },
-    { color: '#ef4444', text: '🔴 Faible' },
-    { color: '#f59e0b', text: '🟡 Moyen' },
-    { color: '#10b981', text: '🟢 Fort' },
-    { color: '#10b981', text: '🟢 Très fort' },
-  ];
-
-  segs.forEach((seg, i) => { seg.style.background = i < score ? levels[score].color : '#e2e8f0'; });
-  label.textContent = score > 0 ? levels[score].text : '';
-  label.style.color = score > 0 ? levels[score].color : '';
-}
-
-// =============================================================
-// PASSWORD TOGGLE
-// =============================================================
 function togglePassword() {
-  const el = document.getElementById('loginMdp');
-  const btn = document.getElementById('passToggle');
-  if (el.type === 'password') { el.type = 'text'; btn.textContent = '🙈'; }
-  else { el.type = 'password'; btn.textContent = '👁'; }
+  const input = document.getElementById('loginMdp');
+  input.type = input.type === 'password' ? 'text' : 'password';
 }
 
 function toggleRegPassword() {
-  const el = document.getElementById('regMdp');
-  const btn = document.querySelector('#view-register .password-toggle');
-  if (el.type === 'password') { el.type = 'text'; btn.textContent = '🙈'; }
-  else { el.type = 'password'; btn.textContent = '👁'; }
+  const input = document.getElementById('regMdp');
+  input.type = input.type === 'password' ? 'text' : 'password';
 }
 
-// =============================================================
-// VIEW TOGGLE (login / register)
-// =============================================================
-function showView(view) {
-  document.querySelectorAll('.form-view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-' + view).classList.add('active');
-  document.getElementById('errorMsg').classList.remove('visible');
-  document.getElementById('regError').classList.remove('visible');
-}
-
-// =============================================================
-// ROLE SELECTION
-// =============================================================
-function setRole(r) {
-  selectedRole = r;
-  document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === r));
-  document.getElementById('clientSelectGroup').style.display = r === 'client' ? 'block' : 'none';
-  document.getElementById('adminNameGroup').style.display    = r === 'admin'  ? 'block' : 'none';
-
-  // Pre-fill credentials
-  if (r === 'admin') {
-    if (!document.getElementById('rememberMe').checked || !localStorage.getItem('sm_remember_user')) {
-      document.getElementById('loginNom').value = 'Admin';
-      document.getElementById('loginMdp').value = 'admin123';
-    }
-  } else {
-    document.getElementById('loginMdp').value = 'ali123';
-  }
-  document.getElementById('errorMsg').classList.remove('visible');
-  setFieldState('loginNom','iconUser','hintUser','','');
-  setFieldState('loginMdp','iconPass','hintPass','','');
-}
-
-// =============================================================
-// LOGIN
-// =============================================================
-function seConnecter() {
-  const btn = document.getElementById('loginBtn');
-  const errorEl = document.getElementById('errorMsg');
-  const errorText = document.getElementById('errorText');
-
-  errorEl.classList.remove('visible');
-
-  // Validate
-  let nom, mdp;
-  if (selectedRole === 'admin') {
-    if (!validateLoginUsername()) return;
-    nom = document.getElementById('loginNom').value.trim();
-  } else {
-    nom = document.getElementById('clientSelect').value;
-  }
-
-  if (!validateLoginPassword()) return;
-  mdp = document.getElementById('loginMdp').value;
-
-  // Show loading
-  btn.classList.add('loading');
-  btn.disabled = true;
-
-  // Simulate async auth
-  setTimeout(function() {
-    btn.classList.remove('loading');
-    btn.disabled = false;
-
-    const user = USERS[nom];
-    const registered = registeredUsers[nom];
-    let match = false;
-
-    if (user && user.mdp === mdp && user.role === selectedRole) {
-      match = true;
-    } else if (registered && registered.mdp === mdp) {
-      match = true;
-    }
-
-    if (!match) {
-      setFieldState('loginMdp','iconPass','hintPass','error','Vérifiez vos identifiants.');
-      errorText.textContent = selectedRole === 'admin'
-        ? 'Nom d\'utilisateur ou mot de passe incorrect.'
-        : 'Identifiants client incorrects. Vérifiez vos informations.';
-      errorEl.classList.add('visible');
-      return;
-    }
-
-    // Success
-    currentUser = nom;
-    currentRole = selectedRole;
-
-    // Handle remember me
-    if (document.getElementById('rememberMe').checked) {
-      try {
-        localStorage.setItem('sm_remember_user', nom);
-        localStorage.setItem('sm_remember_pass', mdp);
-      } catch (e) { /* ignore */ }
-    } else {
-      try {
-        localStorage.removeItem('sm_remember_user');
-        localStorage.removeItem('sm_remember_pass');
-      } catch (e) { /* ignore */ }
-    }
-
-    enterApp();
-  }, 600);
-}
-
-// =============================================================
-// REGISTER
-// =============================================================
-function registerUser() {
-  const btn = document.getElementById('regBtn');
-  const errorEl = document.getElementById('regError');
-  const errorText = document.getElementById('regErrorText');
-
-  errorEl.classList.remove('visible');
-
-  if (!validateRegisterUsername()) return;
-  if (!validateRegisterPassword()) return;
-  if (!validateRegisterConfirm()) return;
-
-  const nom = document.getElementById('regNom').value.trim();
-  const mdp = document.getElementById('regMdp').value;
-
-  btn.classList.add('loading');
-  btn.disabled = true;
-
-  setTimeout(function() {
-    btn.classList.remove('loading');
-    btn.disabled = false;
-
-    registeredUsers[nom] = { mdp: mdp, role: 'client' };
-
-    // Save to localStorage
-    try {
-      localStorage.setItem('sm_registered', JSON.stringify(registeredUsers));
-    } catch (e) { /* ignore */ }
-
-    showToast('Compte "' + nom + '" créé avec succès ! Connectez-vous.', 'success');
-
-    // Pre-fill login form and switch
-    document.getElementById('loginNom').value = nom;
-    document.getElementById('loginMdp').value = mdp;
-    selectedRole = 'client';
-    document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === 'client'));
-    document.getElementById('clientSelectGroup').style.display = 'block';
-    document.getElementById('adminNameGroup').style.display = 'none';
-
-    showView('login');
-  }, 700);
-}
-
-// =============================================================
-// FORGOT PASSWORD
-// =============================================================
-function openForgotModal() {
-  document.getElementById('forgotModal').classList.add('open');
-  document.getElementById('forgotUser').value = '';
-  document.getElementById('forgotError').classList.remove('visible');
-  document.getElementById('forgotUser').focus();
-}
-
-function closeForgotModal() {
-  document.getElementById('forgotModal').classList.remove('open');
-}
-
-function handleForgotPassword() {
-  const user = document.getElementById('forgotUser').value.trim();
-  const errorEl = document.getElementById('forgotError');
-  const errorText = document.getElementById('forgotErrorText');
-  const btn = document.getElementById('forgotBtn');
-
-  errorEl.classList.remove('visible');
-
-  if (!user) {
-    errorText.textContent = 'Veuillez entrer un nom d\'utilisateur.';
-    errorEl.classList.add('visible');
-    return;
-  }
-
-  const found = USERS[user] || registeredUsers[user];
-  if (!found) {
-    errorText.textContent = 'Aucun compte trouvé avec ce nom.';
-    errorEl.classList.add('visible');
-    return;
-  }
-
-  btn.classList.add('loading');
-  btn.disabled = true;
-
-  setTimeout(function() {
-    btn.classList.remove('loading');
-    btn.disabled = false;
-    showToast('🔑 Votre mot de passe est : <strong>' + found.mdp + '</strong>', 'success');
-    closeForgotModal();
-  }, 500);
-}
-
-// =============================================================
-// ENTER APP
-// =============================================================
-function enterApp() {
-  localStorage.setItem('sm_currentUser', currentUser);
-  localStorage.setItem('sm_currentRole', currentRole);
-  window.location.href = 'interface.html';
-}
-
-function seDeconnecter() {
-  currentUser = null; currentRole = null; panier = [];
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('loginPage').style.display = 'flex';
-  document.getElementById('errorMsg').classList.remove('visible');
-  setFieldState('loginNom','iconUser','hintUser','','');
-  setFieldState('loginMdp','iconPass','hintPass','','');
-}
-
-// =============================================================
-// NAVIGATION
-// =============================================================
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  const page = document.getElementById('page-' + id);
-  if (page) page.classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  if (event && event.currentTarget && event.currentTarget.classList) {
-    event.currentTarget.classList.add('active');
-  }
-  renderAll();
-}
-
-// =============================================================
-// RENDER
-// =============================================================
-function renderAll() {
-  renderDashboard();
-  renderProduitsTable();
-  renderCommandesTable();
-  renderAlertes();
-  renderCatalogue();
-  renderPanier();
-  renderMesCommandes();
-  updateBadges();
-}
-
-function getEmoji(nom) { return EMOJIS[nom] || '🛍'; }
-
-function stockClass(q) {
-  if (q === 0) return 'stock-bad';
-  if (q < 3)  return 'stock-warn';
-  return 'stock-ok';
-}
-
-function stockLabel(q) {
-  if (q === 0) return '❌ Rupture';
-  if (q < 3)  return '⚠️ Faible';
-  return '✅ OK';
-}
-
-function renderDashboard() {
-  const alertes = produits.filter(p => p.qte < 3).length;
-  const revenus = commandes.reduce((s,c) => s + c.total, 0);
-  document.getElementById('stat-produits').textContent  = produits.length;
-  document.getElementById('stat-commandes').textContent = commandes.length;
-  document.getElementById('stat-alertes').textContent   = alertes;
-  document.getElementById('stat-revenus').textContent   = revenus.toFixed(2);
-
-  const tb = document.getElementById('dashTableBody');
-  tb.innerHTML = produits.map(p => `
-    <tr>
-      <td>${getEmoji(p.nom)} ${p.nom}</td>
-      <td><strong>${p.prix.toFixed(2)} DT</strong></td>
-      <td>${p.qte}</td>
-      <td><span class="${stockClass(p.qte)}">${stockLabel(p.qte)}</span></td>
-    </tr>`).join('');
-}
-
-function renderProduitsTable() {
-  const tb = document.getElementById('produitsTableBody');
-  tb.innerHTML = produits.map((p,i) => `
-    <tr>
-      <td>${getEmoji(p.nom)} ${p.nom}</td>
-      <td>
-        <input type="number" value="${p.prix}" step="0.01" style="width:80px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px"
-          onchange="modifierPrix(${i}, this.value)">
-      </td>
-      <td>
-        <input type="number" value="${p.qte}" style="width:70px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px"
-          onchange="modifierQte(${i}, this.value)">
-      </td>
-      <td><span class="${stockClass(p.qte)}">${stockLabel(p.qte)}</span></td>
-      <td>
-        <button class="btn btn-danger btn-sm" onclick="supprimerProduit(${i})">Supprimer</button>
-      </td>
-    </tr>`).join('');
-}
-
-function renderCommandesTable() {
-  const tb = document.getElementById('commandesTableBody');
-  document.getElementById('noCommandes').style.display = commandes.length ? 'none' : 'block';
-  tb.innerHTML = commandes.map((c,i) => `
-    <tr>
-      <td>#${i+1}</td>
-      <td>${c.client}</td>
-      <td>${c.items.map(x=>x.nom).join(', ')}</td>
-      <td><strong>${c.total.toFixed(2)} DT</strong></td>
-      <td>${c.date}</td>
-    </tr>`).join('');
-  document.getElementById('nbCommandes').textContent = commandes.length;
-}
-
-function renderAlertes() {
-  const alertes = produits.filter(p => p.qte < 3);
-  const sec = document.getElementById('alertesSection');
-  if (alertes.length === 0) {
-    sec.innerHTML = '<p style="text-align:center;color:var(--success);padding:24px;font-size:14px">✅ Tout le stock est correct !</p>';
-  } else {
-    sec.innerHTML = alertes.map(p => `
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--error-l);border-radius:10px;margin-bottom:10px">
-        <div style="display:flex;align-items:center;gap:12px">
-          <span style="font-size:24px">${getEmoji(p.nom)}</span>
-          <div>
-            <div style="font-weight:600;font-size:14px">${p.nom}</div>
-            <div style="font-size:12px;color:var(--text-muted)">${p.qte === 0 ? 'En rupture de stock' : 'Seulement ' + p.qte + ' unité(s) restante(s)'}</div>
-          </div>
-        </div>
-        <span class="alert-badge">⚠️ Alerte</span>
-      </div>`).join('');
-  }
-}
-
-function renderCatalogue() {
-  const grid = document.getElementById('productGrid');
-  grid.innerHTML = produits.map((p,i) => {
-    const maxStock = 20;
-    const percent = Math.min(100, (p.qte / maxStock) * 100);
-    const fillClass = p.qte === 0 ? 'danger' : p.qte < 3 ? 'warning' : '';
-    return `
-      <div class="product-card ${p.qte===0?'out-of-stock':''}" onclick="addToCart(${i})">
-        <div class="p-emoji">${getEmoji(p.nom)}</div>
-        <div class="p-name">${p.nom}</div>
-        <div class="p-price">${p.prix.toFixed(2)} DT</div>
-        <div class="p-stock-bar">
-          <div class="p-stock-fill ${fillClass}" style="width: ${percent}%"></div>
-        </div>
-        <div class="p-stock">${p.qte === 0 ? 'Rupture' : 'Stock: ' + p.qte}</div>
-      </div>`;
-  }).join('');
-}
-
-function renderPanier() {
-  const items  = document.getElementById('panierItems');
-  const vide   = document.getElementById('panierVide');
-  const total  = document.getElementById('panierTotal');
-  const btns   = document.getElementById('panierBtns');
-  const badge  = document.getElementById('nbPanier');
-
-  badge.textContent = panier.length;
-
-  if (panier.length === 0) {
-    items.innerHTML = '';
-    vide.style.display = 'block';
-    total.style.display = 'none';
-    btns.style.display = 'none';
-    return;
-  }
-  vide.style.display = 'none';
-  total.style.display = 'flex';
-  btns.style.display = 'flex';
-
-  const sum = panier.reduce((s,x) => s + x.prix, 0);
-  document.getElementById('panierTotalVal').textContent = sum.toFixed(2) + ' DT';
-
-  items.innerHTML = panier.map((x,i) => `
-    <div class="panier-item">
-      <div>
-        <div class="item-name">${getEmoji(x.nom)} ${x.nom}</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px">
-        <span class="item-price">${x.prix.toFixed(2)} DT</span>
-        <button class="btn btn-danger btn-sm" onclick="retirerPanier(${i})">✕</button>
-      </div>
-    </div>`).join('');
-}
-
-function renderMesCommandes() {
-  const myC = commandes.filter(c => c.client === currentUser);
-  const tb  = document.getElementById('mesCommandesBody');
-  document.getElementById('noMesCommandes').style.display = myC.length ? 'none' : 'block';
-  tb.innerHTML = myC.map((c,i) => `
-    <tr>
-      <td>#${i+1}</td>
-      <td>${c.items.map(x=>getEmoji(x.nom)+' '+x.nom).join(', ')}</td>
-      <td><strong>${c.total.toFixed(2)} DT</strong></td>
-      <td>${c.date}</td>
-    </tr>`).join('');
-}
-
-function updateBadges() {
-  document.getElementById('nbPanier').textContent    = panier.length;
-  document.getElementById('nbCommandes').textContent = commandes.length;
-}
-
-// =============================================================
-// ACTIONS ADMIN
-// =============================================================
-function ajouterProduit() {
-  const nom  = document.getElementById('pNom').value.trim();
-  const prix = parseFloat(document.getElementById('pPrix').value);
-  const qte  = parseInt(document.getElementById('pQte').value);
-
-  if (!nom || isNaN(prix) || isNaN(qte)) {
-    showToast('Remplissez tous les champs !', 'error'); return;
-  }
-  produits.push({ nom, prix, qte });
-  document.getElementById('pNom').value = '';
-  document.getElementById('pPrix').value = '';
-  document.getElementById('pQte').value = '';
-  showToast('Produit "' + nom + '" ajouté !', 'success');
-  renderAll();
-}
-
-function modifierPrix(i, val) {
-  produits[i].prix = parseFloat(val);
-  showToast('Prix mis à jour !', 'success');
-  renderAll();
-}
-
-function modifierQte(i, val) {
-  produits[i].qte = parseInt(val);
-  showToast('Stock mis à jour !', 'success');
-  renderAll();
-}
-
-function supprimerProduit(i) {
-  const nom = produits[i].nom;
-  produits.splice(i, 1);
-  showToast('Produit "' + nom + '" supprimé.', 'error');
-  renderAll();
-}
-
-// =============================================================
-// ACTIONS CLIENT
-// =============================================================
-function addToCart(i) {
-  const p = produits[i];
-  if (p.qte === 0) { showToast('Rupture de stock !', 'error'); return; }
-  panier.push({ nom: p.nom, prix: p.prix });
-  p.qte--;
-  showToast(p.nom + ' ajouté au panier !', 'success');
-  renderAll();
-}
-
-function retirerPanier(i) {
-  const item = panier[i];
-  const prod = produits.find(p => p.nom === item.nom);
-  if (prod) prod.qte++;
-  panier.splice(i, 1);
-  showToast(item.nom + ' retiré du panier.', 'error');
-  renderAll();
-}
-
-function viderPanier() {
-  panier.forEach(item => {
-    const prod = produits.find(p => p.nom === item.nom);
-    if (prod) prod.qte++;
-  });
-  panier = [];
-  showToast('Panier vidé.', 'error');
-  renderAll();
-}
-
-function passerCommande() {
-  if (panier.length === 0) return;
-  const total = panier.reduce((s,x) => s+x.prix, 0);
-  document.getElementById('recuClient').textContent = 'Client : ' + currentUser;
-  document.getElementById('recuLines').innerHTML = panier.map(x => `
-    <div class="recu-line"><span>${getEmoji(x.nom)} ${x.nom}</span><span>${x.prix.toFixed(2)} DT</span></div>`).join('');
-  document.getElementById('recuTotal').textContent = total.toFixed(2) + ' DT';
-  document.getElementById('recuModal').classList.add('open');
-}
-
-function confirmerCommande() {
-  const total = panier.reduce((s,x) => s+x.prix, 0);
-  const now   = new Date();
-  const date  = now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
-  commandes.push({ client: currentUser, items: [...panier], total: total, date: date });
-  panier = [];
-  fermerModal();
-  showToast('Commande confirmée ! Merci ' + currentUser, 'success');
-  renderAll();
-  showPage('mescommandes');
-}
-
-function fermerModal() {
-  document.getElementById('recuModal').classList.remove('open');
-}
-
-// =============================================================
-// TOAST
-// =============================================================
-function showToast(msg, type) {
+function showToast(msg, type='success') {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div');
-  toast.className = 'toast ' + type;
-  toast.innerHTML = (type === 'success' ? '✅ ' : '❌ ') + msg;
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="icon">${type==='success'?'✓':'✕'}</span> ${msg}`;
   container.appendChild(toast);
-
-  requestAnimationFrame(function() {
-    toast.classList.add('show');
-  });
-
-  setTimeout(function() {
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => {
     toast.classList.remove('show');
-    setTimeout(function() { toast.remove(); }, 400);
-  }, 3200);
-}
-
-// Theme management
-function initTheme() {
-  const savedTheme = localStorage.getItem('sm_theme') || 'light';
-  const switchBtn = document.getElementById('themeSwitchBtn');
-  if (savedTheme === 'dark') {
-    document.body.classList.add('dark-theme');
-    if (switchBtn) switchBtn.textContent = '🌙';
-  } else {
-    document.body.classList.remove('dark-theme');
-    if (switchBtn) switchBtn.textContent = '☀️';
-  }
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
 }
 
 function toggleTheme() {
-  const isDark = document.body.classList.toggle('dark-theme');
-  localStorage.setItem('sm_theme', isDark ? 'dark' : 'light');
-  const switchBtn = document.getElementById('themeSwitchBtn');
-  if (switchBtn) switchBtn.textContent = isDark ? '🌙' : '☀️';
-  showToast('Thème mis à jour !', 'success');
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('sm_theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeSwitchBtn').textContent = isDark ? '🌙' : '☀️';
 }
 
-// Init
-initTheme();
-setRole('admin');
+function initTheme() {
+  const saved = localStorage.getItem('sm_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeSwitchBtn').textContent = saved === 'light' ? '🌙' : '☀️';
+}
+
+document.addEventListener('DOMContentLoaded', initTheme);
+
+async function seConnecter() {
+  const btn = document.getElementById('loginBtn');
+  btn.classList.add('loading');
+  
+  const username = selectedRole === 'admin' 
+    ? document.getElementById('loginNom').value 
+    : document.getElementById('clientSelect').value;
+  const password = document.getElementById('loginMdp').value;
+
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+    
+    if (res.ok && data.success) {
+      if (data.role !== selectedRole) {
+        document.getElementById('errorMsg').classList.add('visible');
+        document.getElementById('errorText').textContent = "Rôle incorrect pour cet utilisateur.";
+      } else {
+        localStorage.setItem('sm_currentUser', data.username);
+        localStorage.setItem('sm_currentRole', data.role);
+        localStorage.setItem('sm_currentId', data.id);
+        
+        btn.classList.add('success');
+        setTimeout(() => { window.location.href = 'interface.html'; }, 500);
+      }
+    } else {
+      document.getElementById('errorMsg').classList.add('visible');
+      document.getElementById('errorText').textContent = data.error || "Identifiants incorrects.";
+    }
+  } catch (e) {
+    document.getElementById('errorMsg').classList.add('visible');
+    document.getElementById('errorText').textContent = "Erreur de connexion au serveur.";
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+async function registerUser() {
+  const btn = document.getElementById('regBtn');
+  btn.classList.add('loading');
+
+  const username = document.getElementById('regNom').value;
+  const password = document.getElementById('regMdp').value;
+  const confirm = document.getElementById('regMdpConfirm').value;
+  const role = document.getElementById('regRole').value;
+
+  if (password !== confirm) {
+    document.getElementById('regError').classList.add('visible');
+    document.getElementById('regErrorText').textContent = "Les mots de passe ne correspondent pas.";
+    btn.classList.remove('loading');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      body: JSON.stringify({ username, password, role })
+    });
+
+    if (res.ok) {
+      btn.classList.add('success');
+      showToast('Compte créé avec succès !', 'success');
+      setTimeout(() => {
+        btn.classList.remove('success');
+        showView('login');
+      }, 1000);
+    } else {
+      const data = await res.json();
+      document.getElementById('regError').classList.add('visible');
+      document.getElementById('regErrorText').textContent = data.error || "Erreur d'inscription.";
+    }
+  } catch (e) {
+    document.getElementById('regError').classList.add('visible');
+    document.getElementById('regErrorText').textContent = "Erreur de connexion.";
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+function openForgotModal() {
+  document.getElementById('forgotModal').classList.add('active');
+}
+
+function closeForgotModal() {
+  document.getElementById('forgotModal').classList.remove('active');
+}
+
+function handleForgotPassword() {
+  showToast("Veuillez contacter l'administrateur système.", "error");
+  closeForgotModal();
+}
 </script>
 </body>
 </html>

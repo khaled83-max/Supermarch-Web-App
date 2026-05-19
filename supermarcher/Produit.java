@@ -1,49 +1,59 @@
-// ============================================
-//  CLASSE PRODUIT
-//  Concepts : encapsulation, getters/setters
-// ============================================
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-public class Produit {
+public class Produit implements JSONUtils.ToJson {
 
-    // Attributs prives (encapsulation)
+    private int id;
     private String nom;
     private double prix;
     private int quantite;
+    private String categorie;
+    private String emoji;
 
-    // Constructeur
-    public Produit(String nom, double prix, int quantite) {
+    public Produit(int id, String nom, double prix, int quantite, String categorie, String emoji) {
+        this.id = id;
         this.nom = nom;
         this.prix = prix;
         this.quantite = quantite;
+        this.categorie = categorie;
+        this.emoji = emoji;
     }
 
-    // Getters
-    public String getNom() {
-        return nom;
-    }
-
-    public double getPrix() {
-        return prix;
-    }
-
-    public int getQuantite() {
-        return quantite;
-    }
-
-    // Setters
-    public void setPrix(double prix) {
+    public Produit(String nom, double prix, int quantite, String categorie, String emoji) {
+        this.nom = nom;
         this.prix = prix;
-    }
-
-    public void setQuantite(int quantite) {
         this.quantite = quantite;
+        this.categorie = categorie;
+        this.emoji = emoji;
     }
 
-    // Affichage du produit
-    public void afficher() {
-        System.out.println("  Produit : " + nom);
-        System.out.println("  Prix    : " + prix + " DT");
-        System.out.println("  Stock   : " + quantite + " unites");
-        System.out.println("  --------------------------------");
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
+    
+    public String getNom() { return nom; }
+    public void setNom(String nom) { this.nom = nom; }
+
+    public double getPrix() { return prix; }
+    public void setPrix(double prix) { this.prix = prix; }
+
+    public int getQuantite() { return quantite; }
+    public void setQuantite(int quantite) { this.quantite = quantite; }
+
+    public String getCategorie() { return categorie; }
+    public void setCategorie(String categorie) { this.categorie = categorie; }
+
+    public String getEmoji() { return emoji; }
+    public void setEmoji(String emoji) { this.emoji = emoji; }
+
+    @Override
+    public String toJson() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", id);
+        map.put("nom", nom);
+        map.put("prix", prix);
+        map.put("quantite", quantite);
+        map.put("categorie", categorie);
+        map.put("emoji", emoji);
+        return JSONUtils.mapToJson(map);
     }
 }

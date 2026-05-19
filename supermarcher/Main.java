@@ -1,128 +1,261 @@
-import java.util.Scanner;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class Main {
 
-    public static void main(String[] args) {
+    private static final int PORT = 8080;
+    private static ProduitDAO produitDAO = new ProduitDAO();
+    private static CommandeDAO commandeDAO = new CommandeDAO();
+    private static LoginService loginService = new LoginService();
 
-        System.out.println("  Connexion a la base de donnees...");
+    public static void main(String[] args) throws Exception {
+        // Ensure connection works
+        ConnexionDB.getConnection();
 
-        Produit[] produits = new Produit[50];
-        int nbProduits = ProduitDAO.chargerProduits(produits);
-        System.out.println("  " + nbProduits + " produits charges depuis la BD.");
+        HttpServer server = HttpServer.create(new InetSocketAddress(PORT), 0);
 
-        Client[] clients = UtilisateurDAO.chargerClients();
-        System.out.println("  Clients charges depuis la BD.");
+        // API Endpoints
+        server.createContext("/api/produits", new ProduitsHandler());
+        server.createContext("/api/login", new LoginHandler());
+        server.createContext("/api/register", new RegisterHandler());
+        server.createContext("/api/commande", new CommandeHandler());
+        server.createContext("/api/commandes", new CommandesAdminHandler());
+        server.createContext("/api/commandes/me", new CommandesClientHandler());
 
-        LoginUI loginUI = new LoginUI();
-        Admin admin = new Admin("Admin", "admin123");
+        // Static file serving (catch-all for root)
+        server.createContext("/", new StaticFileHandler());
 
-        boolean continuer = true;
-
-        while (continuer) {
-            SessionManager.Session session = loginUI.showLoginScreen();
-
-            if (session == null) {
-                continuer = false;
-                break;
-            }
-
-            String username = session.getUsername();
-            String role = session.getRole();
-
-            if (role.equals("admin")) {
-                nbProduits = handleAdminSession(admin, produits, nbProduits, loginUI);
-            } else if (role.equals("client")) {
-                Client clientConnecte = findClient(clients, username);
-                if (clientConnecte == null) {
-                    clientConnecte = new Client(username, "");
-                }
-                handleClientSession(clientConnecte, produits, nbProduits, loginUI);
-            }
-        }
-
-        System.out.println("\n  Fermeture de la connexion BD...");
-        ConnexionDB.fermer();
-        System.out.println("  Merci ! A bientot !");
+        server.setExecutor(null);
+        server.start();
+        System.out.println("Serveur demarre sur le port " + PORT);
     }
 
-    private static int handleAdminSession(Admin admin, Produit[] produits, int nbProduits, LoginUI loginUI) {
-        Scanner sc = new Scanner(System.in);
-        boolean sessionActive = true;
-
-        while (sessionActive) {
-            admin.afficherMenu();
-            try {
-                int choix = Integer.parseInt(sc.nextLine().trim());
-                switch (choix) {
-                    case 1:
-                        admin.afficherProduits(produits, nbProduits);
-                        break;
-                    case 2:
-                        nbProduits = admin.ajouterProduit(produits, nbProduits);
-                        break;
-                    case 3:
-                        admin.modifierPrix(produits, nbProduits);
-                        break;
-                    case 4:
-                        admin.voirAlertesStock(produits, nbProduits);
-                        break;
-                    case 5:
-                        admin.voirCommandes();
-                        break;
-                    case 0:
-                        loginUI.showLogoutMessage(admin.getNom());
-                        sessionActive = false;
-                        break;
-                    default:
-                        System.out.println("  Choix invalide !");
-                }
-            } catch (NumberFormatException e) {
-                System.out.println("  Veuillez entrer un nombre valide.");
-            }
+    private static void sendResponse(HttpExchange exchange, int statusCode, String response) throws IOException {
+        byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
+        exchange.sendResponseHeaders(statusCode, bytes.length);
+        try (OutputStream os = exchange.getResponseBody()) {
+            os.write(bytes);
         }
-        return nbProduits;
     }
 
-    private static void handleClientSession(Client client, Produit[] produits, int nbProduits, LoginUI loginUI) {
-        Scanner sc = new Scanner(System.in);
-        boolean sessionActive = true;
+    private static String getBody(HttpExchange exchange) throws IOException {
+        try (InputStream is = exchange.getRequestBody()) {
+            return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
 
-        while (sessionActive) {
-            client.afficherMenu();
-            try {
-                int choix = Integer.parseInt(sc.nextLine().trim());
-                switch (choix) {
-                    case 1:
-                        client.voirCatalogue(produits, nbProduits);
-                        break;
-                    case 2:
-                        client.ajouterAuPanier(produits, nbProduits);
-                        break;
-                    case 3:
-                        client.voirPanier();
-                        break;
-                    case 4:
-                        client.passerCommande();
-                        break;
-                    case 0:
-                        loginUI.showLogoutMessage(client.getNom());
-                        sessionActive = false;
-                        break;
-                    default:
-                        System.out.println("  Choix invalide !");
+    static class ProduitsHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            String method = exchange.getRequestMethod();
+            String path = exchange.getRequestURI().getPath();
+
+            if ("GET".equals(method)) {
+                List<Produit> produits = produitDAO.getAllProduits();
+                sendResponse(exchange, 200, JSONUtils.listToJson(produits));
+            } else if ("POST".equals(method)) {
+                String body = getBody(exchange);
+                String nom = JSONParser.getString(body, "nom");
+                Double prix = JSONParser.getDouble(body, "prix");
+                Integer quantite = JSONParser.getInt(body, "quantite");
+                String categorie = JSONParser.getString(body, "categorie");
+                String emoji = JSONParser.getString(body, "emoji");
+                if (categorie == null) categorie = "Autre";
+                if (emoji == null) emoji = "📦";
+
+                if (nom != null && prix != null && quantite != null) {
+                    Produit p = new Produit(nom, prix, quantite, categorie, emoji);
+                    boolean success = produitDAO.ajouterProduit(p);
+                    sendResponse(exchange, success ? 201 : 500, "{\"success\":" + success + "}");
+                } else {
+                    sendResponse(exchange, 400, "{\"error\":\"Missing fields\"}");
                 }
-            } catch (NumberFormatException e) {
-                System.out.println("  Veuillez entrer un nombre valide.");
+            } else if ("PUT".equals(method)) {
+                // /api/produits/{id}
+                String[] parts = path.split("/");
+                if (parts.length == 4) {
+                    try {
+                        int id = Integer.parseInt(parts[3]);
+                        String body = getBody(exchange);
+                        Double prix = JSONParser.getDouble(body, "prix");
+                        Integer quantite = JSONParser.getInt(body, "quantite");
+                        
+                        boolean success = false;
+                        if (prix != null) success = produitDAO.updatePrix(id, prix);
+                        if (quantite != null) success = produitDAO.updateQuantite(id, quantite);
+                        
+                        sendResponse(exchange, success ? 200 : 400, "{\"success\":" + success + "}");
+                    } catch (NumberFormatException e) {
+                        sendResponse(exchange, 400, "{\"error\":\"Invalid ID\"}");
+                    }
+                }
+            } else if ("DELETE".equals(method)) {
+                String[] parts = path.split("/");
+                if (parts.length == 4) {
+                    try {
+                        int id = Integer.parseInt(parts[3]);
+                        boolean success = produitDAO.supprimerProduit(id);
+                        sendResponse(exchange, success ? 200 : 400, "{\"success\":" + success + "}");
+                    } catch (NumberFormatException e) {
+                        sendResponse(exchange, 400, "{\"error\":\"Invalid ID\"}");
+                    }
+                }
+            } else {
+                sendResponse(exchange, 405, "{\"error\":\"Method Not Allowed\"}");
             }
         }
     }
 
-    private static Client findClient(Client[] clients, String username) {
-        for (Client client : clients) {
-            if (client != null && client.getNom().equals(username)) {
-                return client;
+    static class LoginHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if ("POST".equals(exchange.getRequestMethod())) {
+                String body = getBody(exchange);
+                String username = JSONParser.getString(body, "username");
+                String password = JSONParser.getString(body, "password");
+
+                Utilisateur u = loginService.login(username, password);
+                if (u != null) {
+                    Map<String, Object> resp = new HashMap<>();
+                    resp.put("success", true);
+                    resp.put("id", u.getId());
+                    resp.put("username", u.getUsername());
+                    resp.put("role", u.getRole());
+                    sendResponse(exchange, 200, JSONUtils.mapToJson(resp));
+                } else {
+                    sendResponse(exchange, 401, "{\"success\":false,\"error\":\"Identifiants incorrects\"}");
+                }
+            } else {
+                sendResponse(exchange, 405, "{\"error\":\"Method Not Allowed\"}");
             }
         }
-        return null;
+    }
+
+    static class RegisterHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if ("POST".equals(exchange.getRequestMethod())) {
+                String body = getBody(exchange);
+                String username = JSONParser.getString(body, "username");
+                String password = JSONParser.getString(body, "password");
+                String role = JSONParser.getString(body, "role");
+                if (role == null) role = "client";
+
+                boolean success = loginService.register(username, password, role);
+                if (success) {
+                    sendResponse(exchange, 201, "{\"success\":true}");
+                } else {
+                    sendResponse(exchange, 400, "{\"success\":false,\"error\":\"Username exists\"}");
+                }
+            }
+        }
+    }
+
+    static class CommandeHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if ("POST".equals(exchange.getRequestMethod())) {
+                String body = getBody(exchange);
+                Integer clientId = JSONParser.getInt(body, "clientId");
+                List<CommandeItem> items = JSONParser.parseCommandeItems(body);
+
+                if (clientId != null && !items.isEmpty()) {
+                    int id = commandeDAO.creerCommande(clientId, items);
+                    if (id != -1) {
+                        sendResponse(exchange, 201, "{\"success\":true,\"commandeId\":" + id + "}");
+                    } else {
+                        sendResponse(exchange, 500, "{\"success\":false,\"error\":\"Server error\"}");
+                    }
+                } else {
+                    sendResponse(exchange, 400, "{\"success\":false,\"error\":\"Invalid payload\"}");
+                }
+            }
+        }
+    }
+
+    static class CommandesAdminHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if ("GET".equals(exchange.getRequestMethod())) {
+                List<Commande> commandes = commandeDAO.getAllCommandes();
+                sendResponse(exchange, 200, JSONUtils.listToJson(commandes));
+            }
+        }
+    }
+
+    static class CommandesClientHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if ("GET".equals(exchange.getRequestMethod())) {
+                String query = exchange.getRequestURI().getQuery();
+                int clientId = -1;
+                if (query != null && query.contains("clientId=")) {
+                    try {
+                        String idStr = query.split("clientId=")[1].split("&")[0];
+                        clientId = Integer.parseInt(idStr);
+                    } catch (Exception e) {}
+                }
+                
+                if (clientId != -1) {
+                    List<Commande> commandes = commandeDAO.getCommandesByClient(clientId);
+                    sendResponse(exchange, 200, JSONUtils.listToJson(commandes));
+                } else {
+                    sendResponse(exchange, 400, "{\"error\":\"Missing clientId\"}");
+                }
+            }
+        }
+    }
+
+    static class StaticFileHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            String path = exchange.getRequestURI().getPath();
+            if (path.equals("/")) {
+                path = "/index.html";
+            }
+            
+            // Prevent directory traversal
+            path = path.replace("..", "");
+            
+            File file = new File(System.getProperty("user.dir") + path);
+            if (file.exists() && !file.isDirectory()) {
+                String mime = Files.probeContentType(file.toPath());
+                if (path.endsWith(".css")) mime = "text/css";
+                else if (path.endsWith(".js")) mime = "application/javascript";
+                else if (path.endsWith(".html")) mime = "text/html";
+                
+                if (mime != null) exchange.getResponseHeaders().set("Content-Type", mime);
+                
+                exchange.sendResponseHeaders(200, file.length());
+                try (OutputStream os = exchange.getResponseBody();
+                     FileInputStream fs = new FileInputStream(file)) {
+                    final byte[] buffer = new byte[0x10000];
+                    int count = 0;
+                    while ((count = fs.read(buffer)) >= 0) {
+                        os.write(buffer,0,count);
+                    }
+                }
+            } else {
+                String resp = "404 Not Found";
+                exchange.sendResponseHeaders(404, resp.length());
+                try (OutputStream os = exchange.getResponseBody()) {
+                    os.write(resp.getBytes());
+                }
+            }
+        }
     }
 }

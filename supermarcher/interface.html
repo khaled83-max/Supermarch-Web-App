@@ -7,8 +7,40 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/interface.css">
+  <style>
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .skeleton-card {
+      background: var(--surface);
+      border-radius: 12px;
+      height: 140px;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 0.3; } 100% { opacity: 0.6; } }
+    .error-banner {
+      background: var(--error);
+      color: white;
+      padding: 12px 24px;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
 </head>
 <body class="dark-theme">
+
+<div class="error-banner" id="errorBanner">⚠️ Impossible de contacter le serveur API.</div>
 
 <div class="app" id="app" style="display: flex;">
 
@@ -75,9 +107,6 @@
         <span class="icon">✨</span>
         <span id="headerPageTitle">SuperMarché OS</span>
       </div>
-      <div class="search-bar">
-        <input type="text" placeholder="Rechercher (Simulé)...">
-      </div>
       <div class="header-actions">
         <span class="bell-icon">🔔<span class="bell-badge"></span></span>
       </div>
@@ -97,7 +126,7 @@
           <div class="stat-card">
             <div class="stat-label">Commandes</div>
             <div class="stat-value" id="stat-commandes">0</div>
-            <div class="stat-sub">passées aujourd'hui</div>
+            <div class="stat-sub">passées au total</div>
             <div class="stat-icon-chip">📋</div>
           </div>
           <div class="stat-card">
@@ -134,6 +163,8 @@
           <input type="text" id="pNom" placeholder="Nom du produit">
           <input type="number" id="pPrix" placeholder="Prix (DT)" step="0.01">
           <input type="number" id="pQte" placeholder="Quantité">
+          <input type="text" id="pCat" placeholder="Catégorie (ex: Boissons)">
+          <input type="text" id="pEmoji" placeholder="Emoji (ex: 📦)" style="width:100px;">
           <button class="btn btn-primary" onclick="ajouterProduit()">Ajouter</button>
         </div>
         
@@ -149,7 +180,7 @@
       <div class="page" id="page-commandes">
         <div class="panel">
           <table>
-            <thead><tr><th>#</th><th>Client</th><th>Produits</th><th>Total (DT)</th><th>Date</th></tr></thead>
+            <thead><tr><th>#</th><th>Client</th><th>Total (DT)</th><th>Date</th></tr></thead>
             <tbody id="commandesTableBody"></tbody>
           </table>
           <p id="noCommandes" style="text-align:center; padding:24px;">Aucune commande pour le moment.</p>
@@ -165,7 +196,22 @@
 
       <!-- Catalogue (client) -->
       <div class="page" id="page-catalogue">
-        <div class="product-grid" id="productGrid"></div>
+        <div class="catalogue-controls" style="display:flex; justify-content:space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap;">
+          <div class="category-tabs" id="categoryTabs" style="display:flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
+            <button class="tab-btn active" onclick="filterCategory('Tous')">Tous</button>
+            <button class="tab-btn" onclick="filterCategory('Viandes & Poissons')">🥩 Viandes & Poissons</button>
+            <button class="tab-btn" onclick="filterCategory('Légumes & Fruits')">🥦 Légumes & Fruits</button>
+            <button class="tab-btn" onclick="filterCategory('Produits Laitiers')">🥛 Laitiers</button>
+            <button class="tab-btn" onclick="filterCategory('Boissons')">🧃 Boissons</button>
+            <button class="tab-btn" onclick="filterCategory('Hygiène & Entretien')">🧴 Hygiène</button>
+          </div>
+          <div class="search-bar" style="max-width: 300px; width: 100%;">
+            <input type="text" id="searchCatalogue" placeholder="Rechercher..." oninput="searchProducts(this.value)" style="width:100%; padding: 8px 16px; border-radius: 20px; border: 1px solid var(--surface-border); background: var(--surface); color: var(--text);">
+          </div>
+        </div>
+        <div class="product-grid" id="productGrid">
+            <!-- Skeleton items populated by JS before fetch -->
+        </div>
       </div>
 
       <!-- Panier (client) -->
@@ -192,7 +238,7 @@
       <div class="page" id="page-mescommandes">
         <div class="panel">
           <table>
-            <thead><tr><th>#</th><th>Produits</th><th>Total (DT)</th><th>Date</th></tr></thead>
+            <thead><tr><th>#</th><th>Total (DT)</th><th>Date</th></tr></thead>
             <tbody id="mesCommandesBody"></tbody>
           </table>
           <p id="noMesCommandes" style="text-align:center; padding:24px;">Vous n'avez pas encore commandé.</p>
@@ -221,542 +267,412 @@
 </div>
 
 <div class="toast-container" id="toastContainer"></div>
+
 <script>
 // =============================================================
-// DATA
+// API INTEGRATION & LOGIC
 // =============================================================
-const USERS = {
-  Admin:  { mdp: 'admin123',  role: 'admin'  },
-  Ali:    { mdp: 'ali123',    role: 'client' },
-  Sonia:  { mdp: 'sonia123', role: 'client' },
-  Mehdi:  { mdp: 'mehdi123', role: 'client' },
-};
-
-let registeredUsers = {};
-
-const EMOJIS = { Lait:'🥛', Pain:'🍞', Jus_Orange:'🍊', Chocolat:'🍫', Eau:'💧', Beurre:'🧈' };
-
-let produits = [
-  { nom:'Lait',        prix:1.5,  qte:10 },
-  { nom:'Pain',        prix:0.8,  qte:15 },
-  { nom:'Jus_Orange',  prix:2.3,  qte:2  },
-  { nom:'Chocolat',    prix:1.9,  qte:8  },
-  { nom:'Eau',         prix:0.5,  qte:20 },
-  { nom:'Beurre',      prix:3.2,  qte:5  },
-];
-
-let commandes = [];
-let panier    = [];
-
 let currentUser = localStorage.getItem('sm_currentUser');
 let currentRole = localStorage.getItem('sm_currentRole');
-if (!currentUser) {
+let currentId = localStorage.getItem('sm_currentId');
+
+if (!currentUser || !currentRole) {
   window.location.href = 'login.html';
-  throw new Error('Redirecting to login...');
+  throw new Error("Redirecting to login...");
 }
 
-let selectedRole = currentRole || 'admin';
+let produits = [];
+let filteredProduits = [];
+let panier = [];
+let commandes = [];
+let activeCategory = 'Tous';
+let searchQuery = '';
 
-// Load saved users from localStorage
-try {
-  const saved = localStorage.getItem('sm_registered');
-  if (saved) registeredUsers = JSON.parse(saved);
-} catch (e) { /* ignore */ }
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  initApp();
+});
 
-// =============================================================
-// INPUT VALIDATION
-// =============================================================
-function setFieldState(inputId, iconId, hintId, state, message) {
-  const input = document.getElementById(inputId);
-  const icon  = document.getElementById(iconId);
-  const hint  = document.getElementById(hintId);
-
-  input.classList.remove('error', 'success');
-
-  if (state === 'error') {
-    input.classList.add('error');
-    if (icon) { icon.textContent = '✕'; icon.className = 'input-icon icon-error visible'; }
-    if (hint) { hint.textContent = '⚠ ' + message; hint.className = 'field-hint error visible'; }
-  } else if (state === 'success') {
-    input.classList.add('success');
-    if (icon) { icon.textContent = '✓'; icon.className = 'input-icon icon-success visible'; }
-    if (hint) { hint.textContent = message || ''; hint.className = 'field-hint success visible'; }
-  } else {
-    if (icon) { icon.textContent = ''; icon.className = 'input-icon'; }
-    if (hint) { hint.textContent = ''; hint.className = 'field-hint'; }
-  }
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  localStorage.setItem('sm_theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeSwitchBtn').textContent = isDark ? '🌙' : '☀️';
 }
 
-function validateLoginUsername() { return true; }
-
-function validateLoginPassword() { return true; }
-
-function validateRegisterUsername() { return true; }
-
-function validateRegisterPassword() { return true; }
-
-function validateRegisterConfirm() { return true; }
-
-// Real-time validation
-document.addEventListener('DOMContentLoaded', function() { initTheme(); });
-
-// =============================================================
-// PASSWORD STRENGTH
-// =============================================================
-function updateStrength(pwd) {
-  const segs = [document.getElementById('seg1'), document.getElementById('seg2'), document.getElementById('seg3'), document.getElementById('seg4')];
-  const label = document.getElementById('strengthLabel');
-
-  let score = 0;
-  if (pwd.length >= 4) score++;
-  if (pwd.length >= 8) score++;
-  if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
-  if (/\d/.test(pwd) || /[^a-zA-Z0-9]/.test(pwd)) score++;
-
-  const levels = [
-    { color: '#e2e8f0', text: '' },
-    { color: '#ef4444', text: '🔴 Faible' },
-    { color: '#f59e0b', text: '🟡 Moyen' },
-    { color: '#10b981', text: '🟢 Fort' },
-    { color: '#10b981', text: '🟢 Très fort' },
-  ];
-
-  segs.forEach((seg, i) => { seg.style.background = i < score ? levels[score].color : '#e2e8f0'; });
-  label.textContent = score > 0 ? levels[score].text : '';
-  label.style.color = score > 0 ? levels[score].color : '';
-}
-
-// =============================================================
-// PASSWORD TOGGLE
-// =============================================================
-function togglePassword() { }
-
-function toggleRegPassword() { }
-
-// =============================================================
-// VIEW TOGGLE (login / register)
-// =============================================================
-function showView(view) {
-  document.querySelectorAll('.form-view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-' + view).classList.add('active');
-  document.getElementById('errorMsg').classList.remove('visible');
-  document.getElementById('regError').classList.remove('visible');
-}
-
-// =============================================================
-// ROLE SELECTION
-// =============================================================
-function setRole(r) { selectedRole = r; }
-
-// =============================================================
-// LOGIN
-// =============================================================
-function seConnecter() { }
-
-// =============================================================
-// REGISTER
-// =============================================================
-function registerUser() { }
-
-// =============================================================
-// FORGOT PASSWORD
-// =============================================================
-function openForgotModal() {
-  document.getElementById('forgotModal').classList.add('open');
-  document.getElementById('forgotUser').value = '';
-  document.getElementById('forgotError').classList.remove('visible');
-  document.getElementById('forgotUser').focus();
-}
-
-function closeForgotModal() {
-  document.getElementById('forgotModal').classList.remove('open');
-}
-
-function handleForgotPassword() {
-  const user = document.getElementById('forgotUser').value.trim();
-  const errorEl = document.getElementById('forgotError');
-  const errorText = document.getElementById('forgotErrorText');
-  const btn = document.getElementById('forgotBtn');
-
-  errorEl.classList.remove('visible');
-
-  if (!user) {
-    errorText.textContent = 'Veuillez entrer un nom d\'utilisateur.';
-    errorEl.classList.add('visible');
-    return;
-  }
-
-  const found = USERS[user] || registeredUsers[user];
-  if (!found) {
-    errorText.textContent = 'Aucun compte trouvé avec ce nom.';
-    errorEl.classList.add('visible');
-    return;
-  }
-
-  btn.classList.add('loading');
-  btn.disabled = true;
-
-  setTimeout(function() {
-    btn.classList.remove('loading');
-    btn.disabled = false;
-    showToast('🔑 Votre mot de passe est : <strong>' + found.mdp + '</strong>', 'success');
-    closeForgotModal();
-  }, 500);
-}
-
-// =============================================================
-// ENTER APP
-// =============================================================
-function enterApp() {
-  document.getElementById('app').style.display = 'flex';
-
-  document.getElementById('sidebarNom').textContent   = currentUser;
-  document.getElementById('sidebarRole').textContent   = currentRole === 'admin' ? 'Administrateur' : 'Client';
-  document.getElementById('roleLabel').textContent     = currentRole === 'admin' ? 'Interface Admin' : 'Interface Client';
-  const av = document.getElementById('sidebarAvatar');
-  av.textContent = currentUser[0].toUpperCase();
-  av.className = 'avatar ' + currentRole;
-
-  document.getElementById('navAdmin').style.display  = currentRole === 'admin'  ? 'block' : 'none';
-  document.getElementById('navClient').style.display = currentRole === 'client' ? 'block' : 'none';
-
-  if (currentRole === 'admin') showPage('dashboard');
-  else showPage('catalogue');
-
-  renderAll();
+function initTheme() {
+  const saved = localStorage.getItem('sm_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', saved);
+  document.getElementById('themeSwitchBtn').textContent = saved === 'light' ? '🌙' : '☀️';
 }
 
 function seDeconnecter() {
-  localStorage.removeItem('sm_currentUser');
-  localStorage.removeItem('sm_currentRole');
+  localStorage.clear();
   window.location.href = 'login.html';
 }
 
-// =============================================================
-// NAVIGATION
-// =============================================================
-function showPage(id) {
+function showToast(msg, type='success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="icon">${type==='success'?'✓':'✕'}</span> ${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function showPage(pageId) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  const page = document.getElementById('page-' + id);
-  if (page) page.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  if (event && event.currentTarget && event.currentTarget.classList) {
-    event.currentTarget.classList.add('active');
+  document.getElementById(`page-${pageId}`).classList.add('active');
+  const btn = document.querySelector(`.nav-item[onclick="showPage('${pageId}')"]`);
+  if (btn) btn.classList.add('active');
+}
+
+async function initApp() {
+  document.getElementById('sidebarNom').textContent = currentUser;
+  document.getElementById('sidebarAvatar').textContent = currentUser.charAt(0).toUpperCase();
+  document.getElementById('sidebarRole').textContent = currentRole === 'admin' ? 'Administrateur' : 'Client';
+  
+  if (currentRole === 'admin') {
+    document.getElementById('sidebarAvatar').className = 'avatar admin';
+    document.getElementById('navAdmin').style.display = 'block';
+    document.getElementById('navClient').style.display = 'none';
+    showPage('dashboard');
+  } else {
+    document.getElementById('sidebarAvatar').className = 'avatar client';
+    document.getElementById('navAdmin').style.display = 'none';
+    document.getElementById('navClient').style.display = 'block';
+    showPage('catalogue');
   }
-  renderAll();
+
+  await fetchData();
 }
 
-// =============================================================
-// RENDER
-// =============================================================
-function renderAll() {
-  renderDashboard();
-  renderProduitsTable();
-  renderCommandesTable();
-  renderAlertes();
+async function fetchData() {
+  try {
+    document.getElementById('errorBanner').style.display = 'none';
+    
+    // Skeleton loading
+    const grid = document.getElementById('productGrid');
+    grid.innerHTML = Array(6).fill('<div class="skeleton-card"></div>').join('');
+
+    const resP = await fetch('/api/produits');
+    if (!resP.ok) throw new Error("API failed");
+    produits = await resP.json();
+    filteredProduits = [...produits];
+    
+    if (currentRole === 'admin') {
+      const resC = await fetch('/api/commandes');
+      commandes = await resC.json();
+    } else {
+      const resC = await fetch(`/api/commandes/me?clientId=${currentId}`);
+      commandes = await resC.json();
+    }
+    
+    renderAll();
+  } catch (e) {
+    document.getElementById('errorBanner').style.display = 'block';
+  }
+}
+
+function filterCategory(cat) {
+  activeCategory = cat;
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  applyFilters();
+}
+
+function searchProducts(query) {
+  searchQuery = query.toLowerCase();
+  applyFilters();
+}
+
+function applyFilters() {
+  filteredProduits = produits.filter(p => {
+    const matchCat = activeCategory === 'Tous' || p.categorie === activeCategory;
+    const matchQuery = p.nom.toLowerCase().includes(searchQuery);
+    return matchCat && matchQuery;
+  });
   renderCatalogue();
-  renderPanier();
-  renderMesCommandes();
-  updateBadges();
 }
 
-function getEmoji(nom) { return EMOJIS[nom] || '🛍'; }
-
-function stockClass(q) {
-  if (q === 0) return 'stock-bad';
-  if (q < 3)  return 'stock-warn';
-  return 'stock-ok';
+function renderAll() {
+  if (currentRole === 'admin') {
+    renderDashboard();
+    renderProduitsAdmin();
+    renderCommandesAdmin();
+    renderStockAlerts();
+  } else {
+    renderCatalogue();
+    renderPanier();
+    renderMesCommandes();
+  }
 }
 
-function stockLabel(q) {
-  if (q === 0) return '❌ Rupture';
-  if (q < 3)  return '⚠️ Faible';
-  return '✅ OK';
-}
-
+// === ADMIN RENDERS ===
 function renderDashboard() {
-  const alertes = produits.filter(p => p.qte < 3).length;
-  const revenus = commandes.reduce((s,c) => s + c.total, 0);
-  document.getElementById('stat-produits').textContent  = produits.length;
+  document.getElementById('stat-produits').textContent = produits.length;
   document.getElementById('stat-commandes').textContent = commandes.length;
-  document.getElementById('stat-alertes').textContent   = alertes;
-  document.getElementById('stat-revenus').textContent   = revenus.toFixed(2);
-
-  const tb = document.getElementById('dashTableBody');
-  tb.innerHTML = produits.map(p => `
+  const alertes = produits.filter(p => p.quantite < 3).length;
+  document.getElementById('stat-alertes').textContent = alertes;
+  
+  const rev = commandes.reduce((acc, c) => acc + c.total, 0);
+  document.getElementById('stat-revenus').textContent = rev.toFixed(3);
+  
+  const tbody = document.getElementById('dashTableBody');
+  tbody.innerHTML = produits.slice(0, 5).map(p => `
     <tr>
-      <td>${getEmoji(p.nom)} ${p.nom}</td>
-      <td><strong>${p.prix.toFixed(2)} DT</strong></td>
-      <td>${p.qte}</td>
-      <td><span class="${stockClass(p.qte)}">${stockLabel(p.qte)}</span></td>
-    </tr>`).join('');
-}
-
-function renderProduitsTable() {
-  const tb = document.getElementById('produitsTableBody');
-  tb.innerHTML = produits.map((p,i) => `
-    <tr>
-      <td>${getEmoji(p.nom)} ${p.nom}</td>
-      <td>
-        <input type="number" value="${p.prix}" step="0.01" style="width:80px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px"
-          onchange="modifierPrix(${i}, this.value)">
-      </td>
-      <td>
-        <input type="number" value="${p.qte}" style="width:70px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:13px"
-          onchange="modifierQte(${i}, this.value)">
-      </td>
-      <td><span class="${stockClass(p.qte)}">${stockLabel(p.qte)}</span></td>
-      <td>
-        <button class="btn btn-danger btn-sm" onclick="supprimerProduit(${i})">Supprimer</button>
-      </td>
-    </tr>`).join('');
-}
-
-function renderCommandesTable() {
-  const tb = document.getElementById('commandesTableBody');
-  document.getElementById('noCommandes').style.display = commandes.length ? 'none' : 'block';
-  tb.innerHTML = commandes.map((c,i) => `
-    <tr>
-      <td>#${i+1}</td>
-      <td>${c.client}</td>
-      <td>${c.items.map(x=>x.nom).join(', ')}</td>
-      <td><strong>${c.total.toFixed(2)} DT</strong></td>
-      <td>${c.date}</td>
-    </tr>`).join('');
+      <td>${p.emoji || '📦'} ${p.nom}</td>
+      <td>${p.prix.toFixed(3)}</td>
+      <td>${p.quantite}</td>
+      <td><span class="status ${p.quantite > 0 ? 'success' : 'error'}">${p.quantite > 0 ? 'En stock' : 'Rupture'}</span></td>
+    </tr>
+  `).join('');
+  
   document.getElementById('nbCommandes').textContent = commandes.length;
 }
 
-function renderAlertes() {
-  const alertes = produits.filter(p => p.qte < 3);
-  const sec = document.getElementById('alertesSection');
-  if (alertes.length === 0) {
-    sec.innerHTML = '<p style="text-align:center;color:var(--success);padding:24px;font-size:14px">✅ Tout le stock est correct !</p>';
+function renderProduitsAdmin() {
+  const tbody = document.getElementById('produitsTableBody');
+  tbody.innerHTML = produits.map(p => `
+    <tr>
+      <td>${p.emoji || '📦'} ${p.nom}</td>
+      <td>${p.prix.toFixed(3)}</td>
+      <td>${p.quantite}</td>
+      <td><span class="status ${p.quantite > 0 ? 'success' : 'error'}">${p.quantite > 0 ? 'En stock' : 'Rupture'}</span></td>
+      <td>
+        <button class="btn btn-danger" onclick="supprimerProduit(${p.id})">Supprimer</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderCommandesAdmin() {
+  const tbody = document.getElementById('commandesTableBody');
+  if (commandes.length === 0) {
+    document.getElementById('noCommandes').style.display = 'block';
+    tbody.innerHTML = '';
   } else {
-    sec.innerHTML = alertes.map(p => `
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--error-l);border-radius:10px;margin-bottom:10px">
-        <div style="display:flex;align-items:center;gap:12px">
-          <span style="font-size:24px">${getEmoji(p.nom)}</span>
-          <div>
-            <div style="font-weight:600;font-size:14px">${p.nom}</div>
-            <div style="font-size:12px;color:var(--text-muted)">${p.qte === 0 ? 'En rupture de stock' : 'Seulement ' + p.qte + ' unité(s) restante(s)'}</div>
-          </div>
-        </div>
-        <span class="alert-badge">⚠️ Alerte</span>
-      </div>`).join('');
+    document.getElementById('noCommandes').style.display = 'none';
+    tbody.innerHTML = commandes.map(c => `
+      <tr>
+        <td>#${c.id}</td>
+        <td>${c.client}</td>
+        <td>${c.total.toFixed(3)}</td>
+        <td>${c.date.split(' ')[0]}</td>
+      </tr>
+    `).join('');
   }
 }
 
+function renderStockAlerts() {
+  const sec = document.getElementById('alertesSection');
+  const alerts = produits.filter(p => p.quantite < 3);
+  if (alerts.length === 0) {
+    sec.innerHTML = '<p style="padding:24px; text-align:center;">Aucune alerte de stock.</p>';
+  } else {
+    sec.innerHTML = alerts.map(p => `
+      <div style="background:var(--error); color:white; padding:16px; border-radius:8px; margin-bottom:12px; display:flex; justify-content:space-between;">
+        <span><strong>${p.nom}</strong> — Stock critique: ${p.quantite}</span>
+      </div>
+    `).join('');
+  }
+}
+
+// === CLIENT RENDERS ===
 function renderCatalogue() {
   const grid = document.getElementById('productGrid');
-  grid.innerHTML = produits.map((p,i) => {
-    const maxStock = 20;
-    const percent = Math.min(100, (p.qte / maxStock) * 100);
-    const fillClass = p.qte === 0 ? 'danger' : p.qte < 3 ? 'warning' : '';
-    return `
-      <div class="product-card ${p.qte===0?'out-of-stock':''}" onclick="addToCart(${i})">
-        <div class="p-emoji">${getEmoji(p.nom)}</div>
+  if (filteredProduits.length === 0) {
+    grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px;">Aucun produit trouvé.</p>';
+    return;
+  }
+  
+  grid.innerHTML = filteredProduits.map(p => `
+    <div class="product-card ${p.quantite === 0 ? 'out-of-stock' : ''}" onclick="${p.quantite > 0 ? `ajouterAuPanier(${p.id})` : ''}">
+      <div class="p-emoji">${p.emoji || '📦'}</div>
+      <div class="p-info">
         <div class="p-name">${p.nom}</div>
-        <div class="p-price">${p.prix.toFixed(2)} DT</div>
-        <div class="p-stock-bar">
-          <div class="p-stock-fill ${fillClass}" style="width: ${percent}%"></div>
-        </div>
-        <div class="p-stock">${p.qte === 0 ? 'Rupture' : 'Stock: ' + p.qte}</div>
-      </div>`;
-  }).join('');
+        <div class="p-price">${p.prix.toFixed(3)} DT</div>
+        <div class="p-stock">Stock: ${p.quantite > 0 ? p.quantite : '<span style="color:var(--error)">Épuisé</span>'}</div>
+      </div>
+      ${p.quantite > 0 ? '<div class="add-icon">+</div>' : ''}
+    </div>
+  `).join('');
 }
 
 function renderPanier() {
-  const items  = document.getElementById('panierItems');
-  const vide   = document.getElementById('panierVide');
-  const total  = document.getElementById('panierTotal');
-  const btns   = document.getElementById('panierBtns');
-  const badge  = document.getElementById('nbPanier');
-
-  badge.textContent = panier.length;
-
+  const itemsDiv = document.getElementById('panierItems');
+  document.getElementById('nbPanier').textContent = panier.length;
+  
   if (panier.length === 0) {
-    items.innerHTML = '';
-    vide.style.display = 'block';
-    total.style.display = 'none';
-    btns.style.display = 'none';
-    return;
+    itemsDiv.innerHTML = '';
+    document.getElementById('panierVide').style.display = 'block';
+    document.getElementById('panierTotal').style.display = 'none';
+    document.getElementById('panierBtns').style.display = 'none';
+  } else {
+    document.getElementById('panierVide').style.display = 'none';
+    document.getElementById('panierTotal').style.display = 'flex';
+    document.getElementById('panierBtns').style.display = 'flex';
+    
+    let total = 0;
+    itemsDiv.innerHTML = panier.map((item, index) => {
+      total += item.prix * item.qte;
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px dashed var(--surface-border);">
+          <div>
+            <div style="font-weight:600">${item.nom}</div>
+            <div style="font-size:13px; color:var(--text-muted)">${item.qte} x ${item.prix.toFixed(3)} DT</div>
+          </div>
+          <button class="btn btn-danger" style="padding:6px 12px" onclick="retirerDuPanier(${index})">✕</button>
+        </div>
+      `;
+    }).join('');
+    
+    document.getElementById('panierTotalVal').textContent = total.toFixed(3) + ' DT';
   }
-  vide.style.display = 'none';
-  total.style.display = 'flex';
-  btns.style.display = 'flex';
-
-  const sum = panier.reduce((s,x) => s + x.prix, 0);
-  document.getElementById('panierTotalVal').textContent = sum.toFixed(2) + ' DT';
-
-  items.innerHTML = panier.map((x,i) => `
-    <div class="panier-item">
-      <div>
-        <div class="item-name">${getEmoji(x.nom)} ${x.nom}</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px">
-        <span class="item-price">${x.prix.toFixed(2)} DT</span>
-        <button class="btn btn-danger btn-sm" onclick="retirerPanier(${i})">✕</button>
-      </div>
-    </div>`).join('');
 }
 
 function renderMesCommandes() {
-  const myC = commandes.filter(c => c.client === currentUser);
-  const tb  = document.getElementById('mesCommandesBody');
-  document.getElementById('noMesCommandes').style.display = myC.length ? 'none' : 'block';
-  tb.innerHTML = myC.map((c,i) => `
-    <tr>
-      <td>#${i+1}</td>
-      <td>${c.items.map(x=>getEmoji(x.nom)+' '+x.nom).join(', ')}</td>
-      <td><strong>${c.total.toFixed(2)} DT</strong></td>
-      <td>${c.date}</td>
-    </tr>`).join('');
-}
-
-function updateBadges() {
-  document.getElementById('nbPanier').textContent    = panier.length;
-  document.getElementById('nbCommandes').textContent = commandes.length;
-}
-
-// =============================================================
-// ACTIONS ADMIN
-// =============================================================
-function ajouterProduit() {
-  const nom  = document.getElementById('pNom').value.trim();
-  const prix = parseFloat(document.getElementById('pPrix').value);
-  const qte  = parseInt(document.getElementById('pQte').value);
-
-  if (!nom || isNaN(prix) || isNaN(qte)) {
-    showToast('Remplissez tous les champs !', 'error'); return;
+  const tbody = document.getElementById('mesCommandesBody');
+  if (commandes.length === 0) {
+    document.getElementById('noMesCommandes').style.display = 'block';
+    tbody.innerHTML = '';
+  } else {
+    document.getElementById('noMesCommandes').style.display = 'none';
+    tbody.innerHTML = commandes.map(c => `
+      <tr>
+        <td>#${c.id}</td>
+        <td>${c.total.toFixed(3)}</td>
+        <td>${c.date.split(' ')[0]}</td>
+      </tr>
+    `).join('');
   }
-  produits.push({ nom, prix, qte });
-  document.getElementById('pNom').value = '';
-  document.getElementById('pPrix').value = '';
-  document.getElementById('pQte').value = '';
-  showToast('Produit "' + nom + '" ajouté !', 'success');
-  renderAll();
 }
 
-function modifierPrix(i, val) {
-  produits[i].prix = parseFloat(val);
-  showToast('Prix mis à jour !', 'success');
-  renderAll();
+// === ACTIONS ===
+async function ajouterProduit() {
+  const nom = document.getElementById('pNom').value;
+  const prix = parseFloat(document.getElementById('pPrix').value);
+  const quantite = parseInt(document.getElementById('pQte').value);
+  const categorie = document.getElementById('pCat').value || 'Autre';
+  const emoji = document.getElementById('pEmoji').value || '📦';
+  
+  if (!nom || isNaN(prix) || isNaN(quantite)) {
+    showToast('Champs invalides', 'error');
+    return;
+  }
+  
+  try {
+    const res = await fetch('/api/produits', {
+      method: 'POST',
+      body: JSON.stringify({ nom, prix, quantite, categorie, emoji })
+    });
+    if (res.ok) {
+      showToast('Produit ajouté', 'success');
+      document.getElementById('pNom').value = '';
+      document.getElementById('pPrix').value = '';
+      document.getElementById('pQte').value = '';
+      document.getElementById('pCat').value = '';
+      document.getElementById('pEmoji').value = '';
+      await fetchData();
+    }
+  } catch (e) {
+    showToast('Erreur serveur', 'error');
+  }
 }
 
-function modifierQte(i, val) {
-  produits[i].qte = parseInt(val);
-  showToast('Stock mis à jour !', 'success');
-  renderAll();
+async function supprimerProduit(id) {
+  try {
+    const res = await fetch(`/api/produits/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      showToast('Produit supprimé', 'success');
+      await fetchData();
+    }
+  } catch (e) {
+    showToast('Erreur serveur', 'error');
+  }
 }
 
-function supprimerProduit(i) {
-  const nom = produits[i].nom;
-  produits.splice(i, 1);
-  showToast('Produit "' + nom + '" supprimé.', 'error');
-  renderAll();
+function ajouterAuPanier(id) {
+  const p = produits.find(x => x.id === id);
+  if (!p || p.quantite <= 0) return;
+  
+  const existing = panier.find(x => x.produitId === id);
+  if (existing) {
+    if (existing.qte < p.quantite) existing.qte++;
+    else showToast('Stock insuffisant', 'error');
+  } else {
+    panier.push({ produitId: id, nom: p.nom, prix: p.prix, qte: 1 });
+  }
+  renderPanier();
+  showToast(p.nom + ' ajouté au panier', 'success');
 }
 
-// =============================================================
-// ACTIONS CLIENT
-// =============================================================
-function addToCart(i) {
-  const p = produits[i];
-  if (p.qte === 0) { showToast('Rupture de stock !', 'error'); return; }
-  panier.push({ nom: p.nom, prix: p.prix });
-  p.qte--;
-  showToast(p.nom + ' ajouté au panier !', 'success');
-  renderAll();
-}
-
-function retirerPanier(i) {
-  const item = panier[i];
-  const prod = produits.find(p => p.nom === item.nom);
-  if (prod) prod.qte++;
-  panier.splice(i, 1);
-  showToast(item.nom + ' retiré du panier.', 'error');
-  renderAll();
+function retirerDuPanier(index) {
+  panier.splice(index, 1);
+  renderPanier();
 }
 
 function viderPanier() {
-  panier.forEach(item => {
-    const prod = produits.find(p => p.nom === item.nom);
-    if (prod) prod.qte++;
-  });
   panier = [];
-  showToast('Panier vidé.', 'error');
-  renderAll();
+  renderPanier();
 }
 
 function passerCommande() {
   if (panier.length === 0) return;
-  const total = panier.reduce((s,x) => s+x.prix, 0);
-  document.getElementById('recuClient').textContent = 'Client : ' + currentUser;
-  document.getElementById('recuLines').innerHTML = panier.map(x => `
-    <div class="recu-line"><span>${getEmoji(x.nom)} ${x.nom}</span><span>${x.prix.toFixed(2)} DT</span></div>`).join('');
-  document.getElementById('recuTotal').textContent = total.toFixed(2) + ' DT';
-  document.getElementById('recuModal').classList.add('open');
-}
-
-function confirmerCommande() {
-  const total = panier.reduce((s,x) => s+x.prix, 0);
-  const now   = new Date();
-  const date  = now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
-  commandes.push({ client: currentUser, items: [...panier], total: total, date: date });
-  panier = [];
-  fermerModal();
-  showToast('Commande confirmée ! Merci ' + currentUser, 'success');
-  renderAll();
-  showPage('mescommandes');
+  
+  let total = 0;
+  const lines = panier.map(item => {
+    total += item.prix * item.qte;
+    return `<div class="recu-line"><span>${item.qte}x ${item.nom}</span><span>${(item.prix*item.qte).toFixed(3)} DT</span></div>`;
+  }).join('');
+  
+  document.getElementById('recuClient').textContent = "Client: " + currentUser;
+  document.getElementById('recuLines').innerHTML = lines;
+  document.getElementById('recuTotal').textContent = total.toFixed(3) + ' DT';
+  document.getElementById('recuModal').classList.add('active');
 }
 
 function fermerModal() {
-  document.getElementById('recuModal').classList.remove('open');
+  document.getElementById('recuModal').classList.remove('active');
 }
 
-// =============================================================
-// TOAST
-// =============================================================
-function showToast(msg, type) {
-  const container = document.getElementById('toastContainer');
-  const toast = document.createElement('div');
-  toast.className = 'toast ' + type;
-  toast.innerHTML = (type === 'success' ? '✅ ' : '❌ ') + msg;
-  container.appendChild(toast);
-
-  requestAnimationFrame(function() {
-    toast.classList.add('show');
-  });
-
-  setTimeout(function() {
-    toast.classList.remove('show');
-    setTimeout(function() { toast.remove(); }, 400);
-  }, 3200);
-}
-
-// Theme management
-function initTheme() {
-  const savedTheme = localStorage.getItem('sm_theme') || 'light';
-  const switchBtn = document.getElementById('themeSwitchBtn');
-  if (savedTheme === 'dark') {
-    document.body.classList.add('dark-theme');
-    if (switchBtn) switchBtn.textContent = '🌙';
-  } else {
-    document.body.classList.remove('dark-theme');
-    if (switchBtn) switchBtn.textContent = '☀️';
+async function confirmerCommande() {
+  const btn = document.querySelector('#recuModal .btn-primary');
+  btn.textContent = 'Envoi...';
+  
+  const items = panier.map(item => ({
+    produitId: item.produitId,
+    quantite: item.qte,
+    prixUnitaire: item.prix
+  }));
+  
+  try {
+    const res = await fetch('/api/commande', {
+      method: 'POST',
+      body: JSON.stringify({ clientId: parseInt(currentId), items })
+    });
+    
+    if (res.ok) {
+      showToast('Commande validée !', 'success');
+      panier = [];
+      fermerModal();
+      await fetchData();
+      showPage('mescommandes');
+    } else {
+      showToast('Erreur commande', 'error');
+    }
+  } catch (e) {
+    showToast('Erreur serveur', 'error');
+  } finally {
+    btn.textContent = 'Confirmer ✓';
   }
 }
-
-function toggleTheme() {
-  const isDark = document.body.classList.toggle('dark-theme');
-  localStorage.setItem('sm_theme', isDark ? 'dark' : 'light');
-  const switchBtn = document.getElementById('themeSwitchBtn');
-  if (switchBtn) switchBtn.textContent = isDark ? '🌙' : '☀️';
-  showToast('Thème mis à jour !', 'success');
-}
-
-// Init
-initTheme();
-enterApp();
 </script>
 </body>
 </html>

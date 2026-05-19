@@ -1,43 +1,32 @@
-// ============================================
-//  CLASSE CONNEXION BASE DE DONNEES
-//  Concepts : JDBC, connexion MySQL
-// ============================================
-
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.SQLException;
 
 public class ConnexionDB {
 
-    // Informations de connexion
-    private static final String URL      = "jdbc:mysql://localhost:3306/supermarche_java";
-    private static final String USER     = "root";
-    private static final String PASSWORD = "";   // Mettre votre mot de passe MySQL ici
+    private static Connection connection = null;
 
-    // Objet connexion
-    private static Connection connexion = null;
+    private ConnexionDB() {}
 
-    // ---- Obtenir la connexion ----
-    public static Connection getConnexion() {
-        try {
-            if (connexion == null || connexion.isClosed()) {
-                connexion = DriverManager.getConnection(URL, USER, PASSWORD);
-                System.out.println("  Base de donnees connectee !");
+    public static Connection getConnection() {
+        if (connection == null) {
+            try {
+                String host = CredentialManager.getDbHost();
+                String port = CredentialManager.getDbPort();
+                String dbName = CredentialManager.getDbName();
+                String url = "jdbc:mysql://" + host + ":" + port + "/" + dbName + "?useSSL=false&serverTimezone=UTC";
+                String user = CredentialManager.getDbUser();
+                String password = CredentialManager.getDbPassword();
+
+                Class.forName("com.mysql.cj.jdbc.Driver");
+                connection = DriverManager.getConnection(url, user, password);
+                System.out.println("Connexion a la base de donnees reussie.");
+            } catch (ClassNotFoundException e) {
+                System.err.println("Driver JDBC MySQL introuvable : " + e.getMessage());
+            } catch (SQLException e) {
+                System.err.println("Erreur de connexion a la base de donnees : " + e.getMessage());
             }
-        } catch (Exception e) {
-            System.out.println("  Erreur connexion BD : " + e.getMessage());
         }
-        return connexion;
-    }
-
-    // ---- Fermer la connexion ----
-    public static void fermer() {
-        try {
-            if (connexion != null && !connexion.isClosed()) {
-                connexion.close();
-                System.out.println("  Connexion BD fermee.");
-            }
-        } catch (Exception e) {
-            System.out.println("  Erreur fermeture BD : " + e.getMessage());
-        }
+        return connection;
     }
 }

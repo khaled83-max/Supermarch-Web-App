@@ -1,37 +1,44 @@
-// ============================================
-//  CLASSE UTILISATEUR (classe mere)
-//  Concepts : encapsulation, classe de base
-// ============================================
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-public class Utilisateur {
+public class Utilisateur implements JSONUtils.ToJson {
 
-    // Attributs
-    private String nom;
-    private String motDePasse;
+    private int id;
+    private String username;
+    private String passwordHash;
+    private String role;
 
-    // Constructeur
-    public Utilisateur(String nom, String motDePasse) {
-        this.nom = nom;
-        this.motDePasse = motDePasse;
+    public Utilisateur(int id, String username, String passwordHash, String role) {
+        this.id = id;
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.role = role;
     }
 
-    // Getters
-    public String getNom() {
-        return nom;
+    public Utilisateur(String username, String passwordHash, String role) {
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.role = role;
     }
 
-    public String getMotDePasse() {
-        return motDePasse;
-    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    // Methode de connexion
-    public boolean seConnecter(String mdp) {
-        if (this.motDePasse.equals(mdp)) {
-            System.out.println("  Connexion reussie ! Bienvenue " + nom);
-            return true;
-        } else {
-            System.out.println("  Mot de passe incorrect !");
-            return false;
-        }
+    public String getUsername() { return username; }
+    public void setUsername(String username) { this.username = username; }
+
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
+    public String getRole() { return role; }
+    public void setRole(String role) { this.role = role; }
+
+    @Override
+    public String toJson() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", id);
+        map.put("username", username);
+        map.put("role", role);
+        return JSONUtils.mapToJson(map);
     }
 }
