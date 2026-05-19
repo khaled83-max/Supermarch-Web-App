@@ -1518,14 +1518,14 @@ let produits = [
 let commandes = [];
 let panier    = [];
 
-currentUser = localStorage.getItem('sm_currentUser');
-currentRole = localStorage.getItem('sm_currentRole');
+let currentUser = localStorage.getItem('sm_currentUser');
+let currentRole = localStorage.getItem('sm_currentRole');
 if (!currentUser) {
   window.location.href = 'login.html';
+  throw new Error('Redirecting to login...');
 }
 
-let selectedRole = currentRole || "admin";
-let selectedRole = 'admin';
+let selectedRole = currentRole || 'admin';
 
 // Load saved users from localStorage
 try {
