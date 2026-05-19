@@ -19,11 +19,16 @@ CREATE TABLE IF NOT EXISTS produits (
 
 -- ============================================
 --  TABLE UTILISATEURS (admin + clients)
+--  Le mot_de_passe stocke soit :
+--    - format heritage : texte clair
+--    - format securise : salt:hash_hex (SHA-256)
+--  La migration vers le format securise
+--  se fait automatiquement a la premiere connexion.
 -- ============================================
 CREATE TABLE IF NOT EXISTS utilisateurs (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     nom         VARCHAR(100) NOT NULL,
-    mot_de_passe VARCHAR(100) NOT NULL,
+    mot_de_passe VARCHAR(255) NOT NULL,
     role        VARCHAR(20) NOT NULL   -- 'admin' ou 'client'
 );
 
@@ -40,6 +45,11 @@ CREATE TABLE IF NOT EXISTS commandes (
 
 -- ============================================
 --  DONNEES DE BASE
+--  ATTENTION : Les mots de passe ci-dessous
+--  sont en clair. A la premiere connexion,
+--  l'application les hashera automatiquement
+--  avec SHA-256 + sel. Pour une installation
+--  en production, pre-hachez les mots de passe.
 -- ============================================
 
 -- Produits

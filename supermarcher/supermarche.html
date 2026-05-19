@@ -3,559 +3,1063 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SuperMarché Java</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<title>SuperMarché — Système de Gestion</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  :root {
-    --green:   #1a7a4a;
-    --green-l: #e8f5ee;
-    --green-m: #2ea860;
-    --red:     #c0392b;
-    --red-l:   #fdecea;
-    --amber:   #d4880a;
-    --amber-l: #fff8e6;
-    --dark:    #111b14;
-    --mid:     #3a4a3e;
-    --muted:   #7a8c7f;
-    --border:  #d6e5da;
-    --bg:      #f4f9f5;
-    --white:   #ffffff;
-    --radius:  12px;
-    --shadow:  0 2px 16px rgba(26,122,74,0.08);
-  }
+:root {
+  --primary:      #1e3a5f;
+  --primary-l:    #e8eef5;
+  --primary-m:    #2d6da8;
+  --success:      #10b981;
+  --success-l:    #d1fae5;
+  --error:        #ef4444;
+  --error-l:      #fee2e2;
+  --warning:      #f59e0b;
+  --warning-l:    #fef3c7;
+  --bg:           #f1f5f9;
+  --surface:      #ffffff;
+  --text:         #0f172a;
+  --text-muted:   #64748b;
+  --text-light:   #94a3b8;
+  --border:       #e2e8f0;
+  --shadow-sm:    0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:    0 4px 24px rgba(0,0,0,0.08);
+  --shadow-lg:    0 8px 48px rgba(0,0,0,0.12);
+  --radius:       12px;
+  --radius-sm:    8px;
+  --radius-lg:    20px;
+}
 
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--bg);
-    color: var(--dark);
-    min-height: 100vh;
-  }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 
-  /* ======= LOGIN PAGE ======= */
-  .login-page {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--dark);
-    position: relative;
-    overflow: hidden;
-  }
-  .login-page::before {
-    content: '';
-    position: absolute;
-    width: 600px; height: 600px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(46,168,96,0.15) 0%, transparent 70%);
-    top: -100px; right: -100px;
-  }
-  .login-page::after {
-    content: '';
-    position: absolute;
-    width: 400px; height: 400px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(26,122,74,0.1) 0%, transparent 70%);
-    bottom: -80px; left: -80px;
-  }
+/* ==========================================================
+   LOGIN PAGE
+   ========================================================== */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+}
 
-  .login-box {
-    background: var(--white);
-    border-radius: 20px;
-    padding: 48px 44px;
-    width: 420px;
-    position: relative;
-    z-index: 1;
-    animation: slideUp 0.5s ease;
-  }
-  @keyframes slideUp {
-    from { opacity:0; transform: translateY(30px); }
-    to   { opacity:1; transform: translateY(0); }
-  }
+.login-page::before {
+  content: '';
+  position: absolute;
+  width: 700px;
+  height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30,58,95,0.06) 0%, transparent 70%);
+  top: -150px;
+  right: -150px;
+}
 
-  .login-logo {
-    text-align: center;
-    margin-bottom: 32px;
-  }
-  .login-logo .icon {
-    width: 64px; height: 64px;
-    background: var(--green);
-    border-radius: 18px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-    margin-bottom: 14px;
-  }
-  .login-logo h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 26px;
-    color: var(--dark);
-    letter-spacing: -0.5px;
-  }
-  .login-logo p {
-    font-size: 13px;
-    color: var(--muted);
-    margin-top: 4px;
-  }
+.login-page::after {
+  content: '';
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(45,109,168,0.05) 0%, transparent 70%);
+  bottom: -100px;
+  left: -100px;
+}
 
-  .role-tabs {
-    display: flex;
-    gap: 8px;
-    background: var(--bg);
-    padding: 5px;
-    border-radius: 10px;
-    margin-bottom: 28px;
-  }
-  .role-tab {
-    flex: 1;
-    padding: 9px;
-    border: none;
-    border-radius: 7px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    background: transparent;
-    color: var(--muted);
-    transition: all 0.2s;
-  }
-  .role-tab.active {
-    background: var(--white);
-    color: var(--dark);
-    box-shadow: 0 1px 6px rgba(0,0,0,0.1);
-  }
+.login-container {
+  width: 100%;
+  max-width: 440px;
+  position: relative;
+  z-index: 1;
+}
 
-  .form-group { margin-bottom: 18px; }
-  .form-group label {
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--mid);
-    margin-bottom: 7px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .form-group input, .form-group select {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    color: var(--dark);
-    background: var(--white);
-    transition: border-color 0.2s;
-    outline: none;
-  }
-  .form-group input:focus, .form-group select:focus {
-    border-color: var(--green);
-  }
+.login-card {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 40px 36px;
+  width: 100%;
+  animation: cardEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-  .btn-login {
-    width: 100%;
-    padding: 14px;
-    background: var(--green);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    margin-top: 6px;
-  }
-  .btn-login:hover { background: #156038; }
-  .btn-login:active { transform: scale(0.98); }
+@keyframes cardEntrance {
+  from { opacity: 0; transform: translateY(32px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
 
-  .login-hint {
-    margin-top: 20px;
-    padding: 12px 14px;
-    background: var(--green-l);
-    border-radius: 8px;
-    font-size: 12px;
-    color: var(--green);
-  }
-  .login-hint strong { font-weight: 600; }
+/* --- Brand Area --- */
+.brand {
+  text-align: center;
+  margin-bottom: 32px;
+}
 
-  .error-msg {
-    padding: 10px 14px;
-    background: var(--red-l);
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--red);
-    margin-bottom: 16px;
-    display: none;
-  }
+.brand-icon {
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-m) 100%);
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(30,58,95,0.2);
+  transition: transform 0.2s;
+}
 
-  /* ======= MAIN APP ======= */
-  .app { display: none; min-height: 100vh; }
+.brand-icon:hover { transform: scale(1.05); }
 
-  /* SIDEBAR */
-  .sidebar {
-    width: 240px;
-    background: var(--dark);
-    min-height: 100vh;
-    position: fixed;
-    top: 0; left: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 24px 16px;
-  }
-  .sidebar-logo {
-    padding: 8px 12px 24px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    margin-bottom: 20px;
-  }
-  .sidebar-logo h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 18px;
-    color: white;
-  }
-  .sidebar-logo span {
-    font-size: 11px;
-    color: var(--green-m);
-    font-weight: 500;
-  }
+.brand h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
 
-  .nav-section {
-    font-size: 10px;
-    color: rgba(255,255,255,0.3);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-weight: 600;
-    padding: 0 12px;
-    margin-bottom: 8px;
-    margin-top: 16px;
-  }
-  .nav-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    color: rgba(255,255,255,0.55);
-    font-size: 14px;
-    font-weight: 400;
-    cursor: pointer;
-    transition: all 0.15s;
-    border: none;
-    background: transparent;
-    width: 100%;
-    text-align: left;
-  }
-  .nav-item:hover { background: rgba(255,255,255,0.07); color: white; }
-  .nav-item.active { background: var(--green); color: white; font-weight: 500; }
-  .nav-item .icon { font-size: 17px; width: 20px; text-align: center; }
-  .nav-item .badge-count {
-    margin-left: auto;
-    background: var(--red);
-    color: white;
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 20px;
-    font-weight: 600;
-  }
+.brand p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-weight: 400;
+}
 
-  .sidebar-footer {
-    margin-top: auto;
-    padding-top: 16px;
-    border-top: 1px solid rgba(255,255,255,0.08);
-  }
-  .user-info {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 8px;
-  }
-  .avatar {
-    width: 34px; height: 34px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 600;
-    flex-shrink: 0;
-  }
-  .avatar.admin { background: var(--green); color: white; }
-  .avatar.client { background: #2563eb; color: white; }
-  .user-info-text { flex: 1; overflow: hidden; }
-  .user-info-text .name { font-size: 13px; color: white; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .user-info-text .role { font-size: 11px; color: rgba(255,255,255,0.4); }
+/* --- Role Toggle --- */
+.role-toggle {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 28px;
+  position: relative;
+}
 
-  /* MAIN CONTENT */
-  .main-content {
-    margin-left: 240px;
-    padding: 32px 36px;
-    min-height: 100vh;
-  }
+.role-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text-muted);
+  transition: all 0.25s ease;
+  position: relative;
+  z-index: 1;
+}
 
-  .page-header {
-    margin-bottom: 28px;
-  }
-  .page-header h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 28px;
-    color: var(--dark);
-    margin-bottom: 4px;
-  }
-  .page-header p { font-size: 14px; color: var(--muted); }
+.role-btn:hover { color: var(--text); }
+.role-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+  font-weight: 600;
+}
 
-  /* STATS CARDS */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 16px;
-    margin-bottom: 28px;
-  }
-  .stat-card {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
-  }
-  .stat-card .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
-  .stat-card .stat-value { font-size: 28px; font-weight: 600; color: var(--dark); line-height: 1; }
-  .stat-card .stat-sub { font-size: 12px; color: var(--green); margin-top: 6px; font-weight: 500; }
+/* --- Form --- */
+.form-view {
+  display: none;
+  animation: formSlide 0.35s ease;
+}
 
-  /* SECTION */
-  .section {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    margin-bottom: 20px;
-  }
-  .section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-  }
-  .section-header h2 { font-size: 16px; font-weight: 600; color: var(--dark); }
+.form-view.active { display: block; }
 
-  /* TABLE */
-  table { width: 100%; border-collapse: collapse; }
-  th {
-    text-align: left;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 10px 12px;
-    border-bottom: 1.5px solid var(--border);
-  }
-  td {
-    padding: 13px 12px;
-    font-size: 14px;
-    color: var(--mid);
-    border-bottom: 1px solid var(--bg);
-  }
-  tr:last-child td { border-bottom: none; }
-  tr:hover td { background: var(--bg); }
+@keyframes formSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
-  .stock-ok   { color: var(--green); font-weight: 500; }
-  .stock-warn { color: var(--amber); font-weight: 500; }
-  .stock-bad  { color: var(--red);   font-weight: 500; }
+.form-group {
+  margin-bottom: 20px;
+  position: relative;
+}
 
-  /* BUTTONS */
-  .btn {
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    transition: all 0.15s;
-  }
-  .btn-primary { background: var(--green); color: white; }
-  .btn-primary:hover { background: #156038; }
-  .btn-danger  { background: var(--red-l); color: var(--red); }
-  .btn-danger:hover  { background: #f5c6c3; }
-  .btn-edit    { background: var(--amber-l); color: var(--amber); }
-  .btn-edit:hover    { background: #fdedc5; }
-  .btn-sm { padding: 5px 11px; font-size: 12px; }
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
 
-  /* FORM INLINE */
-  .form-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-  .form-row input, .form-row select {
-    flex: 1;
-    min-width: 140px;
-    padding: 9px 12px;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 13px;
-    outline: none;
-    color: var(--dark);
-  }
-  .form-row input:focus, .form-row select:focus { border-color: var(--green); }
+.input-wrapper {
+  position: relative;
+}
 
-  /* PANIER */
-  .panier-items { margin-bottom: 16px; }
-  .panier-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 14px;
-    background: var(--bg);
-    border-radius: 8px;
-    margin-bottom: 8px;
-    animation: fadeIn 0.25s ease;
-  }
-  @keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
-  .panier-item .item-name { font-size: 14px; font-weight: 500; color: var(--dark); }
-  .panier-item .item-price { font-size: 14px; color: var(--green); font-weight: 600; }
-  .panier-total {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 14px;
-    background: var(--dark);
-    border-radius: 10px;
-    color: white;
-  }
-  .panier-total .t-label { font-size: 13px; color: rgba(255,255,255,0.6); }
-  .panier-total .t-value { font-size: 20px; font-weight: 600; }
+.input-wrapper input,
+.input-wrapper select {
+  width: 100%;
+  padding: 11px 14px;
+  padding-right: 40px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface);
+  transition: all 0.2s ease;
+  outline: none;
+}
 
-  /* ALERT */
-  .alert-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--red-l);
-    color: var(--red);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 20px;
-  }
+.input-wrapper select { padding-right: 14px; appearance: none; cursor: pointer; }
 
-  /* PRODUCT CARDS (client catalogue) */
-  .product-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 14px;
-  }
-  .product-card {
-    background: var(--bg);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    cursor: pointer;
-    transition: all 0.2s;
-    text-align: center;
-  }
-  .product-card:hover { border-color: var(--green); background: var(--white); transform: translateY(-2px); }
-  .product-card.out-of-stock { opacity: 0.5; pointer-events: none; }
-  .product-card .p-emoji { font-size: 32px; margin-bottom: 10px; }
-  .product-card .p-name { font-size: 13px; font-weight: 600; color: var(--dark); margin-bottom: 4px; }
-  .product-card .p-price { font-size: 15px; color: var(--green); font-weight: 600; }
-  .product-card .p-stock { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.input-wrapper input::placeholder { color: var(--text-light); }
+.input-wrapper input:focus { border-color: var(--primary-m); box-shadow: 0 0 0 3px rgba(45,109,168,0.1); }
+.input-wrapper input.error { border-color: var(--error); box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+.input-wrapper input.success { border-color: var(--success); box-shadow: 0 0 0 3px rgba(16,185,129,0.1); }
 
-  /* TOAST */
-  .toast {
-    position: fixed;
-    bottom: 24px; right: 24px;
-    background: var(--dark);
-    color: white;
-    padding: 12px 20px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 500;
-    z-index: 1000;
-    transform: translateY(80px);
-    transition: transform 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .toast.show { transform: translateY(0); }
-  .toast.success { border-left: 3px solid var(--green-m); }
-  .toast.error   { border-left: 3px solid var(--red); }
+.input-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
 
-  /* PAGE visibility */
-  .page { display: none; }
-  .page.active { display: block; }
+.input-icon.visible { opacity: 1; }
+.input-icon.icon-error { color: var(--error); }
+.input-icon.icon-success { color: var(--success); }
 
-  /* RECU MODAL */
-  .modal-overlay {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 500;
-    align-items: center;
-    justify-content: center;
-  }
-  .modal-overlay.open { display: flex; }
-  .modal {
-    background: white;
-    border-radius: 16px;
-    padding: 32px;
-    width: 360px;
-    animation: slideUp 0.3s ease;
-  }
-  .modal h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 6px; }
-  .modal .recu-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
-  .modal .recu-total { display: flex; justify-content: space-between; padding: 12px 0; font-size: 16px; font-weight: 700; color: var(--green); margin-top: 4px; }
-  .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
-  .modal-btns .btn { flex: 1; padding: 11px; text-align: center; }
+/* Password toggle */
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--text-light);
+  padding: 4px;
+  z-index: 2;
+  transition: color 0.2s;
+  line-height: 1;
+}
+
+.password-toggle:hover { color: var(--text); }
+
+.input-icon ~ .password-toggle { right: 36px; }
+
+/* Validation hint */
+.field-hint {
+  font-size: 12px;
+  margin-top: 5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: all 0.2s ease;
+  height: 0;
+  overflow: hidden;
+}
+
+.field-hint.visible {
+  opacity: 1;
+  transform: translateY(0);
+  height: auto;
+}
+
+.field-hint.error { color: var(--error); }
+.field-hint.success { color: var(--success); }
+
+/* --- Options Row --- */
+.options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.remember-me {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.remember-me input[type="checkbox"] {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.remember-me input[type="checkbox"]:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.remember-me input[type="checkbox"]:checked::after {
+  content: '✓';
+  position: absolute;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.remember-me input[type="checkbox"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(30,58,95,0.15);
+}
+
+.forgot-link {
+  font-size: 13px;
+  color: var(--primary-m);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.forgot-link:hover { color: var(--primary); text-decoration: underline; }
+
+/* --- Error Message --- */
+.form-error {
+  background: var(--error-l);
+  color: var(--error);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  animation: shakeIn 0.35s ease;
+}
+
+.form-error.visible { display: flex; }
+
+@keyframes shakeIn {
+  0% { transform: translateX(-6px); opacity: 0; }
+  25% { transform: translateX(4px); }
+  50% { transform: translateX(-2px); }
+  75% { transform: translateX(1px); }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+/* --- Submit Button --- */
+.btn-submit {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-m) 100%);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.btn-submit:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(30,58,95,0.25);
+}
+
+.btn-submit:active { transform: translateY(0); }
+.btn-submit:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+.btn-submit .btn-text { transition: opacity 0.2s; }
+
+.btn-submit .spinner {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.btn-submit.loading .btn-text { opacity: 0.7; }
+.btn-submit.loading .spinner { display: inline-block; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- Bottom Links --- */
+.form-footer {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.form-footer a {
+  color: var(--primary-m);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.form-footer a:hover { color: var(--primary); text-decoration: underline; }
+
+/* --- Credentials Hint --- */
+.credentials-hint {
+  margin-top: 20px;
+  padding: 14px 16px;
+  background: var(--primary-l);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--primary);
+  line-height: 1.6;
+}
+
+.credentials-hint strong { font-weight: 600; }
+.credentials-hint .hint-row { display: flex; justify-content: space-between; gap: 8px; }
+
+/* --- Password Strength Bar (registration) --- */
+.strength-bar {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.strength-bar .bar-segment {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--border);
+  transition: background 0.3s ease;
+}
+
+.strength-label {
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 4px;
+  transition: color 0.3s;
+}
+
+/* ==========================================================
+   FORGOT PASSWORD MODAL
+   ========================================================== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,23,42,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: var(--shadow-lg);
+  animation: cardEntrance 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+
+.modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+.modal .form-group { margin-bottom: 16px; }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-actions .btn { flex: 1; }
+
+/* ==========================================================
+   TOAST
+   ========================================================== */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-md);
+  transform: translateY(80px) scale(0.95);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 380px;
+}
+
+.toast.show { transform: translateY(0) scale(1); opacity: 1; }
+
+.toast.success { background: var(--success-l); color: #065f46; border-left: 3px solid var(--success); }
+.toast.error   { background: var(--error-l);   color: #991b1b; border-left: 3px solid var(--error); }
+
+/* ==========================================================
+   MAIN APP (unchanged functionality, updated theme)
+   ========================================================== */
+.app { display: none; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  width: 250px;
+  background: var(--primary);
+  min-height: 100vh;
+  position: fixed;
+  top: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 0 12px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 20px;
+}
+
+.sidebar-logo h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: white;
+  letter-spacing: -0.3px;
+}
+
+.sidebar-logo span {
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  font-weight: 500;
+}
+
+.nav-section {
+  font-size: 10px;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  padding: 0 12px;
+  margin-bottom: 8px;
+  margin-top: 16px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: rgba(255,255,255,0.55);
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font-family: 'Inter', sans-serif;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.07); color: white; }
+.nav-item.active { background: rgba(255,255,255,0.12); color: white; font-weight: 500; }
+.nav-item .icon { font-size: 17px; width: 20px; text-align: center; }
+
+.nav-item .badge-count {
+  margin-left: auto;
+  background: var(--error);
+  color: white;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600;
+  flex-shrink: 0;
+}
+
+.avatar.admin { background: rgba(255,255,255,0.15); color: white; }
+.avatar.client { background: rgba(255,255,255,0.12); color: white; }
+
+.user-info-text { flex: 1; overflow: hidden; }
+.user-info-text .name { font-size: 13px; color: white; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-info-text .role { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+/* Main Content */
+.main-content {
+  margin-left: 250px;
+  padding: 32px 36px;
+  min-height: 100vh;
+}
+
+.page-header {
+  margin-bottom: 28px;
+}
+
+.page-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  color: var(--text);
+  margin-bottom: 4px;
+  letter-spacing: -0.3px;
+}
+
+.page-header p { font-size: 14px; color: var(--text-muted); }
+
+/* Stats Cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: box-shadow 0.2s;
+}
+
+.stat-card:hover { box-shadow: var(--shadow-sm); }
+
+.stat-card .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+.stat-card .stat-value { font-size: 28px; font-weight: 600; color: var(--text); line-height: 1; }
+.stat-card .stat-sub { font-size: 12px; color: var(--success); margin-top: 6px; font-weight: 500; }
+
+/* Sections */
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-header h2 { font-size: 16px; font-weight: 600; color: var(--text); }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+
+th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 10px 12px;
+  border-bottom: 1.5px solid var(--border);
+}
+
+td {
+  padding: 13px 12px;
+  font-size: 14px;
+  color: var(--text);
+  border-bottom: 1px solid var(--bg);
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg); }
+
+.stock-ok   { color: var(--success); font-weight: 500; }
+.stock-warn { color: var(--warning); font-weight: 500; }
+.stock-bad  { color: var(--error);   font-weight: 500; }
+
+/* Buttons */
+.btn {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+}
+
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: #152d4a; }
+.btn-danger  { background: var(--error-l); color: var(--error); }
+.btn-danger:hover  { background: #f5c6c3; }
+.btn-edit    { background: var(--warning-l); color: #92400e; }
+.btn-edit:hover    { background: #fdecc8; }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+
+/* Form Row */
+.form-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+
+.form-row input, .form-row select {
+  flex: 1;
+  min-width: 140px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  outline: none;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.form-row input:focus, .form-row select:focus { border-color: var(--primary-m); box-shadow: 0 0 0 3px rgba(45,109,168,0.1); }
+
+/* Panier */
+.panier-items { margin-bottom: 16px; }
+
+.panier-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+
+.panier-item .item-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.panier-item .item-price { font-size: 14px; color: var(--primary-m); font-weight: 600; }
+
+.panier-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--primary);
+  border-radius: 10px;
+  color: white;
+}
+
+.panier-total .t-label { font-size: 13px; color: rgba(255,255,255,0.6); }
+.panier-total .t-value { font-size: 20px; font-weight: 600; }
+
+/* Alert Badge */
+.alert-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--error-l);
+  color: var(--error);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+
+/* Product Cards */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.product-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.product-card:hover { border-color: var(--primary-m); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
+.product-card.out-of-stock { opacity: 0.5; pointer-events: none; }
+
+.product-card .p-emoji { font-size: 32px; margin-bottom: 10px; }
+.product-card .p-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.product-card .p-price { font-size: 15px; color: var(--primary-m); font-weight: 600; }
+.product-card .p-stock { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* Page visibility */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Recu Modal */
+.modal-overlay.recu .modal { max-width: 380px; }
+
+.modal h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 6px; }
+.modal .recu-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+.modal .recu-total { display: flex; justify-content: space-between; padding: 12px 0; font-size: 16px; font-weight: 700; color: var(--primary-m); margin-top: 4px; border-top: 1px solid var(--border); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar { width: 100%; min-height: auto; position: relative; padding: 16px; }
+  .main-content { margin-left: 0; padding: 20px; }
+  .login-card { padding: 28px 24px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 480px) {
+  .login-card { padding: 24px 20px; }
+  .brand h1 { font-size: 22px; }
+  .stats-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
 
-<!-- ===== LOGIN PAGE ===== -->
+<!-- ==========================================================
+     LOGIN PAGE
+     ========================================================== -->
 <div class="login-page" id="loginPage">
-  <div class="login-box">
-    <div class="login-logo">
-      <div class="icon">🛒</div>
-      <h1>SuperMarché</h1>
-      <p>Système de gestion — Java Project</p>
-    </div>
+  <div class="login-container">
+    <div class="login-card">
 
-    <div class="role-tabs">
-      <button class="role-tab active" onclick="setRole('admin')">👔 Admin</button>
-      <button class="role-tab" onclick="setRole('client')">🛍 Client</button>
-    </div>
+      <!-- Brand -->
+      <div class="brand">
+        <div class="brand-icon">🛒</div>
+        <h1>SuperMarché</h1>
+        <p>Système de gestion des ventes</p>
+      </div>
 
-    <div class="error-msg" id="errorMsg">Nom ou mot de passe incorrect !</div>
+      <!-- Role Tabs -->
+      <div class="role-toggle">
+        <button class="role-btn active" data-role="admin" onclick="setRole('admin')">👔 Administrateur</button>
+        <button class="role-btn" data-role="client" onclick="setRole('client')">🛍 Client</button>
+      </div>
 
-    <div class="form-group" id="clientSelectGroup" style="display:none">
-      <label>Choisir le compte</label>
-      <select id="clientSelect">
-        <option value="Ali">Ali</option>
-        <option value="Sonia">Sonia</option>
-        <option value="Mehdi">Mehdi</option>
-      </select>
-    </div>
+      <!-- ======= LOGIN FORM ======= -->
+      <div class="form-view active" id="view-login">
 
-    <div class="form-group" id="adminNameGroup">
-      <label>Nom d'utilisateur</label>
-      <input type="text" id="loginNom" placeholder="Admin" value="Admin">
-    </div>
+        <div class="form-error" id="errorMsg">
+          <span>⚠️</span>
+          <span id="errorText">Identifiants incorrects.</span>
+        </div>
 
-    <div class="form-group">
-      <label>Mot de passe</label>
-      <input type="password" id="loginMdp" placeholder="••••••••" value="admin123">
-    </div>
+        <div class="form-group" id="adminNameGroup">
+          <label for="loginNom">Nom d'utilisateur</label>
+          <div class="input-wrapper">
+            <input type="text" id="loginNom" placeholder="Entrez votre nom d'utilisateur" value="Admin" autocomplete="username" autofocus>
+            <span class="input-icon" id="iconUser"></span>
+          </div>
+          <div class="field-hint" id="hintUser"></div>
+        </div>
 
-    <button class="btn-login" onclick="seConnecter()">Se connecter</button>
+        <div class="form-group" id="clientSelectGroup" style="display:none">
+          <label for="clientSelect">Choisir le compte client</label>
+          <div class="input-wrapper">
+            <select id="clientSelect">
+              <option value="Ali">Ali</option>
+              <option value="Sonia">Sonia</option>
+              <option value="Mehdi">Mehdi</option>
+            </select>
+          </div>
+        </div>
 
-    <div class="login-hint">
-      <strong>Comptes de test :</strong><br>
-      Admin → Admin / admin123<br>
-      Client → Ali / ali123 &nbsp;|&nbsp; Sonia / sonia123
+        <div class="form-group">
+          <label for="loginMdp">Mot de passe</label>
+          <div class="input-wrapper">
+            <input type="password" id="loginMdp" placeholder="••••••••" value="admin123" autocomplete="current-password">
+            <span class="input-icon" id="iconPass"></span>
+            <button class="password-toggle" id="passToggle" onclick="togglePassword()" type="button" title="Afficher/masquer le mot de passe">👁</button>
+          </div>
+          <div class="field-hint" id="hintPass"></div>
+        </div>
+
+        <div class="options-row">
+          <label class="remember-me">
+            <input type="checkbox" id="rememberMe">
+            Se souvenir de moi
+          </label>
+          <a class="forgot-link" onclick="openForgotModal()" style="cursor:pointer">Mot de passe oublié ?</a>
+        </div>
+
+        <button class="btn-submit" id="loginBtn" onclick="seConnecter()">
+          <span class="spinner"></span>
+          <span class="btn-text">Se connecter</span>
+        </button>
+
+        <div class="form-footer">
+          Vous n'avez pas de compte ? <a onclick="showView('register')">Créer un compte</a>
+        </div>
+
+        <div class="credentials-hint" id="credHint">
+          <strong>🔑 Comptes de test</strong>
+          <div class="hint-row">
+            <span>Admin : <strong>Admin</strong> / <strong>admin123</strong></span>
+            <span>Client : <strong>Ali</strong> / <strong>ali123</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= REGISTER FORM ======= -->
+      <div class="form-view" id="view-register">
+
+        <div class="form-error" id="regError">
+          <span>⚠️</span>
+          <span id="regErrorText"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="regNom">Nom d'utilisateur</label>
+          <div class="input-wrapper">
+            <input type="text" id="regNom" placeholder="Choisissez un nom d'utilisateur" autocomplete="off">
+            <span class="input-icon" id="iconRegUser"></span>
+          </div>
+          <div class="field-hint" id="hintRegUser"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="regMdp">Mot de passe</label>
+          <div class="input-wrapper">
+            <input type="password" id="regMdp" placeholder="Créez un mot de passe" autocomplete="new-password">
+            <span class="input-icon" id="iconRegPass"></span>
+            <button class="password-toggle" onclick="toggleRegPassword()" type="button" title="Afficher/masquer">👁</button>
+          </div>
+          <div class="strength-bar" id="strengthBar">
+            <div class="bar-segment" id="seg1"></div>
+            <div class="bar-segment" id="seg2"></div>
+            <div class="bar-segment" id="seg3"></div>
+            <div class="bar-segment" id="seg4"></div>
+          </div>
+          <div class="strength-label" id="strengthLabel"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="regMdpConfirm">Confirmer le mot de passe</label>
+          <div class="input-wrapper">
+            <input type="password" id="regMdpConfirm" placeholder="Répétez le mot de passe" autocomplete="new-password">
+            <span class="input-icon" id="iconRegConfirm"></span>
+          </div>
+          <div class="field-hint" id="hintRegConfirm"></div>
+        </div>
+
+        <button class="btn-submit" id="regBtn" onclick="registerUser()">
+          <span class="spinner"></span>
+          <span class="btn-text">Créer mon compte</span>
+        </button>
+
+        <div class="form-footer">
+          Déjà un compte ? <a onclick="showView('login')">Se connecter</a>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ===== APP ===== -->
+<!-- ==========================================================
+     FORGOT PASSWORD MODAL
+     ========================================================== -->
+<div class="modal-overlay" id="forgotModal">
+  <div class="modal">
+    <h3>🔑 Mot de passe oublié</h3>
+    <p>Entrez votre nom d'utilisateur pour réinitialiser votre mot de passe.</p>
+    <div class="form-group">
+      <label for="forgotUser">Nom d'utilisateur</label>
+      <div class="input-wrapper">
+        <input type="text" id="forgotUser" placeholder="Votre nom d'utilisateur">
+      </div>
+    </div>
+    <div class="form-error" id="forgotError">
+      <span>⚠️</span>
+      <span id="forgotErrorText"></span>
+    </div>
+    <button class="btn-submit" id="forgotBtn" onclick="handleForgotPassword()">
+      <span class="spinner"></span>
+      <span class="btn-text">Réinitialiser</span>
+    </button>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeForgotModal()" style="width:100%">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================================
+     TOAST CONTAINER
+     ========================================================== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ==========================================================
+     MAIN APP
+     ========================================================== -->
 <div class="app" id="app">
 
-  <!-- SIDEBAR -->
+  <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <h2>🛒 SuperMarché</h2>
@@ -608,10 +1112,10 @@
     </div>
   </aside>
 
-  <!-- MAIN -->
+  <!-- Main Content -->
   <main class="main-content">
 
-    <!-- === DASHBOARD (admin) === -->
+    <!-- Dashboard (admin) -->
     <div class="page active" id="page-dashboard">
       <div class="page-header">
         <h1>Tableau de bord</h1>
@@ -620,7 +1124,7 @@
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-label">Produits</div>
-          <div class="stat-value" id="stat-produits">6</div>
+          <div class="stat-value" id="stat-produits">0</div>
           <div class="stat-sub">en catalogue</div>
         </div>
         <div class="stat-card">
@@ -630,8 +1134,8 @@
         </div>
         <div class="stat-card">
           <div class="stat-label">Stock bas</div>
-          <div class="stat-value" id="stat-alertes" style="color:var(--red)">0</div>
-          <div class="stat-sub" style="color:var(--amber)">alertes actives</div>
+          <div class="stat-value" id="stat-alertes" style="color:var(--error)">0</div>
+          <div class="stat-sub" style="color:var(--warning)">alertes actives</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Revenus</div>
@@ -650,7 +1154,7 @@
       </div>
     </div>
 
-    <!-- === PRODUITS (admin) === -->
+    <!-- Produits (admin) -->
     <div class="page" id="page-produits">
       <div class="page-header">
         <h1>Gestion des produits</h1>
@@ -674,7 +1178,7 @@
       </div>
     </div>
 
-    <!-- === COMMANDES (admin) === -->
+    <!-- Commandes (admin) -->
     <div class="page" id="page-commandes">
       <div class="page-header">
         <h1>Historique des commandes</h1>
@@ -685,11 +1189,11 @@
           <thead><tr><th>#</th><th>Client</th><th>Produits</th><th>Total (DT)</th><th>Date</th></tr></thead>
           <tbody id="commandesTableBody"></tbody>
         </table>
-        <p id="noCommandes" style="text-align:center;color:var(--muted);padding:24px;font-size:14px">Aucune commande pour le moment.</p>
+        <p id="noCommandes" style="text-align:center;color:var(--text-muted);padding:24px;font-size:14px">Aucune commande pour le moment.</p>
       </div>
     </div>
 
-    <!-- === ALERTES STOCK (admin) === -->
+    <!-- Alertes Stock (admin) -->
     <div class="page" id="page-stock">
       <div class="page-header">
         <h1>Alertes de stock</h1>
@@ -698,7 +1202,7 @@
       <div class="section" id="alertesSection"></div>
     </div>
 
-    <!-- === CATALOGUE (client) === -->
+    <!-- Catalogue (client) -->
     <div class="page" id="page-catalogue">
       <div class="page-header">
         <h1>Catalogue</h1>
@@ -707,7 +1211,7 @@
       <div class="product-grid" id="productGrid"></div>
     </div>
 
-    <!-- === PANIER (client) === -->
+    <!-- Panier (client) -->
     <div class="page" id="page-panier">
       <div class="page-header">
         <h1>Mon Panier</h1>
@@ -719,15 +1223,15 @@
           <span class="t-label">Total à payer</span>
           <span class="t-value" id="panierTotalVal">0 DT</span>
         </div>
-        <p id="panierVide" style="text-align:center;color:var(--muted);padding:24px;font-size:14px">Votre panier est vide.</p>
-        <div style="margin-top:16px;display:flex;gap:10px" id="panierBtns" style="display:none">
+        <p id="panierVide" style="text-align:center;color:var(--text-muted);padding:24px;font-size:14px">Votre panier est vide.</p>
+        <div style="margin-top:16px;display:none;gap:10px" id="panierBtns">
           <button class="btn btn-danger" onclick="viderPanier()">Vider le panier</button>
           <button class="btn btn-primary" onclick="passerCommande()">Commander →</button>
         </div>
       </div>
     </div>
 
-    <!-- === MES COMMANDES (client) === -->
+    <!-- Mes Commandes (client) -->
     <div class="page" id="page-mescommandes">
       <div class="page-header">
         <h1>Mes Commandes</h1>
@@ -738,38 +1242,42 @@
           <thead><tr><th>#</th><th>Produits</th><th>Total (DT)</th><th>Date</th></tr></thead>
           <tbody id="mesCommandesBody"></tbody>
         </table>
-        <p id="noMesCommandes" style="text-align:center;color:var(--muted);padding:24px;font-size:14px">Vous n'avez pas encore commandé.</p>
+        <p id="noMesCommandes" style="text-align:center;color:var(--text-muted);padding:24px;font-size:14px">Vous n'avez pas encore commandé.</p>
       </div>
     </div>
 
   </main>
 </div>
 
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
-
-<!-- MODAL RECU -->
-<div class="modal-overlay" id="recuModal">
+<!-- Recu Modal -->
+<div class="modal-overlay recu" id="recuModal">
   <div class="modal">
     <h3>🧾 Reçu de commande</h3>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:16px" id="recuClient"></p>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px" id="recuClient"></p>
     <div id="recuLines"></div>
     <div class="recu-total"><span>Total</span><span id="recuTotal"></span></div>
-    <div class="modal-btns">
-      <button class="btn btn-primary" onclick="confirmerCommande()">Confirmer ✓</button>
-      <button class="btn btn-danger" onclick="fermerModal()">Annuler</button>
+    <div class="modal-actions" style="margin-top:20px">
+      <button class="btn btn-primary" onclick="confirmerCommande()" style="flex:1">Confirmer ✓</button>
+      <button class="btn btn-danger" onclick="fermerModal()" style="flex:1">Annuler</button>
     </div>
   </div>
 </div>
 
+<!-- ==========================================================
+     JAVASCRIPT
+     ========================================================== -->
 <script>
-// ===== DONNEES =====
+// =============================================================
+// DATA
+// =============================================================
 const USERS = {
   Admin:  { mdp: 'admin123',  role: 'admin'  },
   Ali:    { mdp: 'ali123',    role: 'client' },
   Sonia:  { mdp: 'sonia123', role: 'client' },
   Mehdi:  { mdp: 'mehdi123', role: 'client' },
 };
+
+let registeredUsers = {};
 
 const EMOJIS = { Lait:'🥛', Pain:'🍞', Jus_Orange:'🍊', Chocolat:'🍫', Eau:'💧', Beurre:'🧈' };
 
@@ -788,73 +1296,399 @@ let currentUser = null;
 let currentRole = null;
 let selectedRole = 'admin';
 
-// ===== LOGIN =====
-function setRole(r) {
-  selectedRole = r;
-  document.querySelectorAll('.role-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&r==='admin')||(i===1&&r==='client')));
-  document.getElementById('clientSelectGroup').style.display = r==='client' ? 'block' : 'none';
-  document.getElementById('adminNameGroup').style.display    = r==='admin'  ? 'block' : 'none';
-  if (r==='admin') {
-    document.getElementById('loginNom').value = 'Admin';
-    document.getElementById('loginMdp').value = 'admin123';
+// Load saved users from localStorage
+try {
+  const saved = localStorage.getItem('sm_registered');
+  if (saved) registeredUsers = JSON.parse(saved);
+} catch (e) { /* ignore */ }
+
+// =============================================================
+// INPUT VALIDATION
+// =============================================================
+function setFieldState(inputId, iconId, hintId, state, message) {
+  const input = document.getElementById(inputId);
+  const icon  = document.getElementById(iconId);
+  const hint  = document.getElementById(hintId);
+
+  input.classList.remove('error', 'success');
+
+  if (state === 'error') {
+    input.classList.add('error');
+    if (icon) { icon.textContent = '✕'; icon.className = 'input-icon icon-error visible'; }
+    if (hint) { hint.textContent = '⚠ ' + message; hint.className = 'field-hint error visible'; }
+  } else if (state === 'success') {
+    input.classList.add('success');
+    if (icon) { icon.textContent = '✓'; icon.className = 'input-icon icon-success visible'; }
+    if (hint) { hint.textContent = message || ''; hint.className = 'field-hint success visible'; }
   } else {
-    document.getElementById('loginMdp').value = 'ali123';
+    if (icon) { icon.textContent = ''; icon.className = 'input-icon'; }
+    if (hint) { hint.textContent = ''; hint.className = 'field-hint'; }
   }
 }
 
+function validateLoginUsername() {
+  const el = document.getElementById('loginNom');
+  const v = el.value.trim();
+  if (!v) { setFieldState('loginNom','iconUser','hintUser','error','Le nom d\'utilisateur est requis.'); return false; }
+  if (v.length < 2) { setFieldState('loginNom','iconUser','hintUser','error','Au moins 2 caractères.'); return false; }
+  if (!/^[a-zA-Z0-9_\-\s]+$/.test(v)) { setFieldState('loginNom','iconUser','hintUser','error','Caractères invalides.'); return false; }
+  setFieldState('loginNom','iconUser','hintUser','success','');
+  return true;
+}
+
+function validateLoginPassword() {
+  const el = document.getElementById('loginMdp');
+  const v = el.value;
+  if (!v) { setFieldState('loginMdp','iconPass','hintPass','error','Le mot de passe est requis.'); return false; }
+  if (v.length < 4) { setFieldState('loginMdp','iconPass','hintPass','error','Au moins 4 caractères.'); return false; }
+  setFieldState('loginMdp','iconPass','hintPass','success','');
+  return true;
+}
+
+function validateRegisterUsername() {
+  const el = document.getElementById('regNom');
+  const v = el.value.trim();
+  if (!v) { setFieldState('regNom','iconRegUser','hintRegUser','error','Le nom d\'utilisateur est requis.'); return false; }
+  if (v.length < 2) { setFieldState('regNom','iconRegUser','hintRegUser','error','Au moins 2 caractères.'); return false; }
+  if (!/^[a-zA-Z0-9_\-]+$/.test(v)) { setFieldState('regNom','iconRegUser','hintRegUser','error','Lettres, chiffres, tirets seulement.'); return false; }
+  if (USERS[v] || registeredUsers[v]) { setFieldState('regNom','iconRegUser','hintRegUser','error','Ce nom est déjà pris.'); return false; }
+  setFieldState('regNom','iconRegUser','hintRegUser','success','✓ Disponible');
+  return true;
+}
+
+function validateRegisterPassword() {
+  const el = document.getElementById('regMdp');
+  const v = el.value;
+  if (!v) { setFieldState('regMdp','iconRegPass',null,'error',''); updateStrength(''); return false; }
+  if (v.length < 4) { setFieldState('regMdp','iconRegPass',null,'error',''); updateStrength(v); return false; }
+  setFieldState('regMdp','iconRegPass',null,'','');
+  updateStrength(v);
+  return true;
+}
+
+function validateRegisterConfirm() {
+  const pwd = document.getElementById('regMdp').value;
+  const el  = document.getElementById('regMdpConfirm');
+  const v   = el.value;
+  if (!v) { setFieldState('regMdpConfirm','iconRegConfirm','hintRegConfirm','error','Confirmez votre mot de passe.'); return false; }
+  if (v !== pwd) { setFieldState('regMdpConfirm','iconRegConfirm','hintRegConfirm','error','Les mots de passe ne correspondent pas.'); return false; }
+  setFieldState('regMdpConfirm','iconRegConfirm','hintRegConfirm','success','✓ Correspond');
+  return true;
+}
+
+// Real-time validation
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('loginNom').addEventListener('blur', validateLoginUsername);
+  document.getElementById('loginNom').addEventListener('input', function() { if (this.value.trim()) validateLoginUsername(); else setFieldState('loginNom','iconUser','hintUser','',''); });
+  document.getElementById('loginMdp').addEventListener('blur', validateLoginPassword);
+  document.getElementById('loginMdp').addEventListener('input', function() { if (this.value) validateLoginPassword(); else setFieldState('loginMdp','iconPass','hintPass','',''); });
+  document.getElementById('regNom').addEventListener('blur', validateRegisterUsername);
+  document.getElementById('regNom').addEventListener('input', function() { if (this.value.trim()) validateRegisterUsername(); else setFieldState('regNom','iconRegUser','hintRegUser','',''); });
+  document.getElementById('regMdp').addEventListener('blur', validateRegisterPassword);
+  document.getElementById('regMdp').addEventListener('input', function() { validateRegisterPassword(); });
+  document.getElementById('regMdpConfirm').addEventListener('blur', validateRegisterConfirm);
+  document.getElementById('regMdpConfirm').addEventListener('input', function() { if (this.value) validateRegisterConfirm(); else setFieldState('regMdpConfirm','iconRegConfirm','hintRegConfirm','',''); });
+
+  // Remember me: restore saved login
+  try {
+    const savedUser = localStorage.getItem('sm_remember_user');
+    const savedPass = localStorage.getItem('sm_remember_pass');
+    if (savedUser && savedPass) {
+      document.getElementById('loginNom').value = savedUser;
+      document.getElementById('loginMdp').value = savedPass;
+      document.getElementById('rememberMe').checked = true;
+    }
+  } catch (e) { /* ignore */ }
+});
+
+// =============================================================
+// PASSWORD STRENGTH
+// =============================================================
+function updateStrength(pwd) {
+  const segs = [document.getElementById('seg1'), document.getElementById('seg2'), document.getElementById('seg3'), document.getElementById('seg4')];
+  const label = document.getElementById('strengthLabel');
+
+  let score = 0;
+  if (pwd.length >= 4) score++;
+  if (pwd.length >= 8) score++;
+  if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
+  if (/\d/.test(pwd) || /[^a-zA-Z0-9]/.test(pwd)) score++;
+
+  const levels = [
+    { color: '#e2e8f0', text: '' },
+    { color: '#ef4444', text: '🔴 Faible' },
+    { color: '#f59e0b', text: '🟡 Moyen' },
+    { color: '#10b981', text: '🟢 Fort' },
+    { color: '#10b981', text: '🟢 Très fort' },
+  ];
+
+  segs.forEach((seg, i) => { seg.style.background = i < score ? levels[score].color : '#e2e8f0'; });
+  label.textContent = score > 0 ? levels[score].text : '';
+  label.style.color = score > 0 ? levels[score].color : '';
+}
+
+// =============================================================
+// PASSWORD TOGGLE
+// =============================================================
+function togglePassword() {
+  const el = document.getElementById('loginMdp');
+  const btn = document.getElementById('passToggle');
+  if (el.type === 'password') { el.type = 'text'; btn.textContent = '🙈'; }
+  else { el.type = 'password'; btn.textContent = '👁'; }
+}
+
+function toggleRegPassword() {
+  const el = document.getElementById('regMdp');
+  const btn = document.querySelector('#view-register .password-toggle');
+  if (el.type === 'password') { el.type = 'text'; btn.textContent = '🙈'; }
+  else { el.type = 'password'; btn.textContent = '👁'; }
+}
+
+// =============================================================
+// VIEW TOGGLE (login / register)
+// =============================================================
+function showView(view) {
+  document.querySelectorAll('.form-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.getElementById('errorMsg').classList.remove('visible');
+  document.getElementById('regError').classList.remove('visible');
+}
+
+// =============================================================
+// ROLE SELECTION
+// =============================================================
+function setRole(r) {
+  selectedRole = r;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === r));
+  document.getElementById('clientSelectGroup').style.display = r === 'client' ? 'block' : 'none';
+  document.getElementById('adminNameGroup').style.display    = r === 'admin'  ? 'block' : 'none';
+
+  // Pre-fill credentials
+  if (r === 'admin') {
+    if (!document.getElementById('rememberMe').checked || !localStorage.getItem('sm_remember_user')) {
+      document.getElementById('loginNom').value = 'Admin';
+      document.getElementById('loginMdp').value = 'admin123';
+    }
+  } else {
+    document.getElementById('loginMdp').value = 'ali123';
+  }
+  document.getElementById('errorMsg').classList.remove('visible');
+  setFieldState('loginNom','iconUser','hintUser','','');
+  setFieldState('loginMdp','iconPass','hintPass','','');
+}
+
+// =============================================================
+// LOGIN
+// =============================================================
 function seConnecter() {
+  const btn = document.getElementById('loginBtn');
+  const errorEl = document.getElementById('errorMsg');
+  const errorText = document.getElementById('errorText');
+
+  errorEl.classList.remove('visible');
+
+  // Validate
   let nom, mdp;
   if (selectedRole === 'admin') {
+    if (!validateLoginUsername()) return;
     nom = document.getElementById('loginNom').value.trim();
   } else {
     nom = document.getElementById('clientSelect').value;
   }
-  mdp = document.getElementById('loginMdp').value.trim();
 
-  const user = USERS[nom];
-  if (!user || user.mdp !== mdp || user.role !== selectedRole) {
-    document.getElementById('errorMsg').style.display = 'block';
+  if (!validateLoginPassword()) return;
+  mdp = document.getElementById('loginMdp').value;
+
+  // Show loading
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  // Simulate async auth
+  setTimeout(function() {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+
+    const user = USERS[nom];
+    const registered = registeredUsers[nom];
+    let match = false;
+
+    if (user && user.mdp === mdp && user.role === selectedRole) {
+      match = true;
+    } else if (registered && registered.mdp === mdp) {
+      match = true;
+    }
+
+    if (!match) {
+      setFieldState('loginMdp','iconPass','hintPass','error','Vérifiez vos identifiants.');
+      errorText.textContent = selectedRole === 'admin'
+        ? 'Nom d\'utilisateur ou mot de passe incorrect.'
+        : 'Identifiants client incorrects. Vérifiez vos informations.';
+      errorEl.classList.add('visible');
+      return;
+    }
+
+    // Success
+    currentUser = nom;
+    currentRole = selectedRole;
+
+    // Handle remember me
+    if (document.getElementById('rememberMe').checked) {
+      try {
+        localStorage.setItem('sm_remember_user', nom);
+        localStorage.setItem('sm_remember_pass', mdp);
+      } catch (e) { /* ignore */ }
+    } else {
+      try {
+        localStorage.removeItem('sm_remember_user');
+        localStorage.removeItem('sm_remember_pass');
+      } catch (e) { /* ignore */ }
+    }
+
+    enterApp();
+  }, 600);
+}
+
+// =============================================================
+// REGISTER
+// =============================================================
+function registerUser() {
+  const btn = document.getElementById('regBtn');
+  const errorEl = document.getElementById('regError');
+  const errorText = document.getElementById('regErrorText');
+
+  errorEl.classList.remove('visible');
+
+  if (!validateRegisterUsername()) return;
+  if (!validateRegisterPassword()) return;
+  if (!validateRegisterConfirm()) return;
+
+  const nom = document.getElementById('regNom').value.trim();
+  const mdp = document.getElementById('regMdp').value;
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  setTimeout(function() {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+
+    registeredUsers[nom] = { mdp: mdp, role: 'client' };
+
+    // Save to localStorage
+    try {
+      localStorage.setItem('sm_registered', JSON.stringify(registeredUsers));
+    } catch (e) { /* ignore */ }
+
+    showToast('Compte "' + nom + '" créé avec succès ! Connectez-vous.', 'success');
+
+    // Pre-fill login form and switch
+    document.getElementById('loginNom').value = nom;
+    document.getElementById('loginMdp').value = mdp;
+    selectedRole = 'client';
+    document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === 'client'));
+    document.getElementById('clientSelectGroup').style.display = 'block';
+    document.getElementById('adminNameGroup').style.display = 'none';
+
+    showView('login');
+  }, 700);
+}
+
+// =============================================================
+// FORGOT PASSWORD
+// =============================================================
+function openForgotModal() {
+  document.getElementById('forgotModal').classList.add('open');
+  document.getElementById('forgotUser').value = '';
+  document.getElementById('forgotError').classList.remove('visible');
+  document.getElementById('forgotUser').focus();
+}
+
+function closeForgotModal() {
+  document.getElementById('forgotModal').classList.remove('open');
+}
+
+function handleForgotPassword() {
+  const user = document.getElementById('forgotUser').value.trim();
+  const errorEl = document.getElementById('forgotError');
+  const errorText = document.getElementById('forgotErrorText');
+  const btn = document.getElementById('forgotBtn');
+
+  errorEl.classList.remove('visible');
+
+  if (!user) {
+    errorText.textContent = 'Veuillez entrer un nom d\'utilisateur.';
+    errorEl.classList.add('visible');
     return;
   }
-  document.getElementById('errorMsg').style.display = 'none';
-  currentUser = nom;
-  currentRole = user.role;
 
+  const found = USERS[user] || registeredUsers[user];
+  if (!found) {
+    errorText.textContent = 'Aucun compte trouvé avec ce nom.';
+    errorEl.classList.add('visible');
+    return;
+  }
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  setTimeout(function() {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+    showToast('🔑 Votre mot de passe est : <strong>' + found.mdp + '</strong>', 'success');
+    closeForgotModal();
+  }, 500);
+}
+
+// =============================================================
+// ENTER APP
+// =============================================================
+function enterApp() {
   document.getElementById('loginPage').style.display = 'none';
   document.getElementById('app').style.display = 'flex';
 
-  document.getElementById('sidebarNom').textContent  = nom;
-  document.getElementById('sidebarRole').textContent  = currentRole === 'admin' ? 'Administrateur' : 'Client';
-  document.getElementById('roleLabel').textContent    = currentRole === 'admin' ? 'Interface Admin' : 'Interface Client';
+  document.getElementById('sidebarNom').textContent   = currentUser;
+  document.getElementById('sidebarRole').textContent   = currentRole === 'admin' ? 'Administrateur' : 'Client';
+  document.getElementById('roleLabel').textContent     = currentRole === 'admin' ? 'Interface Admin' : 'Interface Client';
   const av = document.getElementById('sidebarAvatar');
-  av.textContent = nom[0].toUpperCase();
+  av.textContent = currentUser[0].toUpperCase();
   av.className = 'avatar ' + currentRole;
 
-  document.getElementById('navAdmin').style.display  = currentRole==='admin'  ? 'block' : 'none';
-  document.getElementById('navClient').style.display = currentRole==='client' ? 'block' : 'none';
+  document.getElementById('navAdmin').style.display  = currentRole === 'admin'  ? 'block' : 'none';
+  document.getElementById('navClient').style.display = currentRole === 'client' ? 'block' : 'none';
 
   if (currentRole === 'admin') showPage('dashboard');
   else showPage('catalogue');
 
   renderAll();
+  showToast('Bienvenue, ' + currentUser + ' !', 'success');
 }
 
 function seDeconnecter() {
   currentUser = null; currentRole = null; panier = [];
   document.getElementById('app').style.display = 'none';
   document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('errorMsg').classList.remove('visible');
+  setFieldState('loginNom','iconUser','hintUser','','');
+  setFieldState('loginMdp','iconPass','hintPass','','');
 }
 
-// ===== NAVIGATION =====
+// =============================================================
+// NAVIGATION
+// =============================================================
 function showPage(id) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-' + id).classList.add('active');
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  event && event.currentTarget && event.currentTarget.classList && event.currentTarget.classList.add('active');
+  if (event && event.currentTarget && event.currentTarget.classList) {
+    event.currentTarget.classList.add('active');
+  }
   renderAll();
 }
 
-// ===== RENDER =====
+// =============================================================
+// RENDER
+// =============================================================
 function renderAll() {
   renderDashboard();
   renderProduitsTable();
@@ -873,6 +1707,7 @@ function stockClass(q) {
   if (q < 3)  return 'stock-warn';
   return 'stock-ok';
 }
+
 function stockLabel(q) {
   if (q === 0) return '❌ Rupture';
   if (q < 3)  return '⚠️ Faible';
@@ -929,22 +1764,21 @@ function renderCommandesTable() {
       <td>${c.date}</td>
     </tr>`).join('');
   document.getElementById('nbCommandes').textContent = commandes.length;
-  document.getElementById('stat-commandes') && (document.getElementById('stat-commandes').textContent = commandes.length);
 }
 
 function renderAlertes() {
   const alertes = produits.filter(p => p.qte < 3);
   const sec = document.getElementById('alertesSection');
   if (alertes.length === 0) {
-    sec.innerHTML = '<p style="text-align:center;color:var(--green);padding:24px;font-size:14px">✅ Tout le stock est correct !</p>';
+    sec.innerHTML = '<p style="text-align:center;color:var(--success);padding:24px;font-size:14px">✅ Tout le stock est correct !</p>';
   } else {
     sec.innerHTML = alertes.map(p => `
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--red-l);border-radius:10px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--error-l);border-radius:10px;margin-bottom:10px">
         <div style="display:flex;align-items:center;gap:12px">
           <span style="font-size:24px">${getEmoji(p.nom)}</span>
           <div>
             <div style="font-weight:600;font-size:14px">${p.nom}</div>
-            <div style="font-size:12px;color:var(--muted)">${p.qte === 0 ? 'En rupture de stock' : `Seulement ${p.qte} unité(s) restante(s)`}</div>
+            <div style="font-size:12px;color:var(--text-muted)">${p.qte === 0 ? 'En rupture de stock' : 'Seulement ' + p.qte + ' unité(s) restante(s)'}</div>
           </div>
         </div>
         <span class="alert-badge">⚠️ Alerte</span>
@@ -959,16 +1793,16 @@ function renderCatalogue() {
       <div class="p-emoji">${getEmoji(p.nom)}</div>
       <div class="p-name">${p.nom}</div>
       <div class="p-price">${p.prix.toFixed(2)} DT</div>
-      <div class="p-stock">${p.qte === 0 ? 'Rupture' : `Stock: ${p.qte}`}</div>
+      <div class="p-stock">${p.qte === 0 ? 'Rupture' : 'Stock: ' + p.qte}</div>
     </div>`).join('');
 }
 
 function renderPanier() {
-  const items = document.getElementById('panierItems');
-  const vide  = document.getElementById('panierVide');
-  const total = document.getElementById('panierTotal');
-  const btns  = document.getElementById('panierBtns');
-  const badge = document.getElementById('nbPanier');
+  const items  = document.getElementById('panierItems');
+  const vide   = document.getElementById('panierVide');
+  const total  = document.getElementById('panierTotal');
+  const btns   = document.getElementById('panierBtns');
+  const badge  = document.getElementById('nbPanier');
 
   badge.textContent = panier.length;
 
@@ -1016,7 +1850,9 @@ function updateBadges() {
   document.getElementById('nbCommandes').textContent = commandes.length;
 }
 
-// ===== ACTIONS ADMIN =====
+// =============================================================
+// ACTIONS ADMIN
+// =============================================================
 function ajouterProduit() {
   const nom  = document.getElementById('pNom').value.trim();
   const prix = parseFloat(document.getElementById('pPrix').value);
@@ -1052,7 +1888,9 @@ function supprimerProduit(i) {
   renderAll();
 }
 
-// ===== ACTIONS CLIENT =====
+// =============================================================
+// ACTIONS CLIENT
+// =============================================================
 function addToCart(i) {
   const p = produits[i];
   if (p.qte === 0) { showToast('Rupture de stock !', 'error'); return; }
@@ -1084,7 +1922,6 @@ function viderPanier() {
 function passerCommande() {
   if (panier.length === 0) return;
   const total = panier.reduce((s,x) => s+x.prix, 0);
-
   document.getElementById('recuClient').textContent = 'Client : ' + currentUser;
   document.getElementById('recuLines').innerHTML = panier.map(x => `
     <div class="recu-line"><span>${getEmoji(x.nom)} ${x.nom}</span><span>${x.prix.toFixed(2)} DT</span></div>`).join('');
@@ -1096,14 +1933,7 @@ function confirmerCommande() {
   const total = panier.reduce((s,x) => s+x.prix, 0);
   const now   = new Date();
   const date  = now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
-
-  commandes.push({
-    client: currentUser,
-    items:  [...panier],
-    total:  total,
-    date:   date,
-  });
-
+  commandes.push({ client: currentUser, items: [...panier], total: total, date: date });
   panier = [];
   fermerModal();
   showToast('Commande confirmée ! Merci ' + currentUser, 'success');
@@ -1115,12 +1945,24 @@ function fermerModal() {
   document.getElementById('recuModal').classList.remove('open');
 }
 
-// ===== TOAST =====
-function showToast(msg, type='success') {
-  const t = document.getElementById('toast');
-  t.textContent = (type==='success' ? '✅ ' : '❌ ') + msg;
-  t.className = 'toast ' + type + ' show';
-  setTimeout(() => t.classList.remove('show'), 2800);
+// =============================================================
+// TOAST
+// =============================================================
+function showToast(msg, type) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.innerHTML = (type === 'success' ? '✅ ' : '❌ ') + msg;
+  container.appendChild(toast);
+
+  requestAnimationFrame(function() {
+    toast.classList.add('show');
+  });
+
+  setTimeout(function() {
+    toast.classList.remove('show');
+    setTimeout(function() { toast.remove(); }, 400);
+  }, 3200);
 }
 
 // Init
