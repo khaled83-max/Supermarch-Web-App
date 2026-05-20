@@ -635,11 +635,11 @@ function passerCommande() {
   document.getElementById('recuClient').textContent = "Client: " + currentUser;
   document.getElementById('recuLines').innerHTML = lines;
   document.getElementById('recuTotal').textContent = total.toFixed(3) + ' DT';
-  document.getElementById('recuModal').classList.add('active');
+  document.getElementById('recuModal').classList.add('open');
 }
 
 function fermerModal() {
-  document.getElementById('recuModal').classList.remove('active');
+  document.getElementById('recuModal').classList.remove('open');
 }
 
 async function confirmerCommande() {
