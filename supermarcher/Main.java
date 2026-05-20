@@ -16,7 +16,7 @@ import java.util.Map;
 
 public class Main {
 
-    private static final int PORT = 8080;
+    private static final int PORT = 8081;
     private static ProduitDAO produitDAO = new ProduitDAO();
     private static CommandeDAO commandeDAO = new CommandeDAO();
     private static LoginService loginService = new LoginService();

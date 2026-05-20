@@ -2,7 +2,7 @@
 echo ===================================================
 echo COMPILATION DU PROJET SUPERMARCHE...
 echo ===================================================
-javac -encoding UTF-8 -cp . *.java
+javac -encoding UTF-8 -cp ".;lib/*" *.java
 if %errorlevel% neq 0 (
     echo.
     echo [ERREUR] La compilation a echoue !
@@ -14,8 +14,8 @@ echo.
 echo ===================================================
 echo LANCEMENT DU SERVEUR...
 echo ===================================================
-echo Ouvrez votre navigateur a l'adresse : http://localhost:8080/
+echo Ouvrez votre navigateur a l'adresse : http://localhost:8081/
 echo (Appuyez sur Ctrl+C pour arreter le serveur)
 echo.
-java -cp . Main
+java -cp ".;lib/*" Main
 pause
