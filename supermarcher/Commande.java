@@ -14,28 +14,63 @@ public class Commande implements JSONUtils.ToJson {
 
     public Commande() {}
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() { 
+        return id; 
+    }
+    
+    public void setId(int id) { 
+        this.id = id; 
+    }
 
-    public int getClientId() { return clientId; }
-    public void setClientId(int clientId) { this.clientId = clientId; }
+    public int getClientId() { 
+        return clientId; 
+    }
+    
+    public void setClientId(int clientId) { 
+        this.clientId = clientId; 
+    }
 
-    public String getClientUsername() { return clientUsername; }
-    public void setClientUsername(String clientUsername) { this.clientUsername = clientUsername; }
+    public String getClientUsername() { 
+        return clientUsername; 
+    }
+    
+    public void setClientUsername(String clientUsername) { 
+        this.clientUsername = clientUsername; 
+    }
 
-    public double getTotal() { return total; }
-    public void setTotal(double total) { this.total = total; }
+    public double getTotal() { 
+        return total; 
+    }
+    
+    public void setTotal(double total) { 
+        this.total = total; 
+    }
 
-    public String getDateCommande() { return dateCommande; }
-    public void setDateCommande(String dateCommande) { this.dateCommande = dateCommande; }
+    public String getDateCommande() { 
+        return dateCommande; 
+    }
+    
+    public void setDateCommande(String dateCommande) { 
+        this.dateCommande = dateCommande; 
+    }
 
-    public String getStatut() { return statut; }
-    public void setStatut(String statut) { this.statut = statut; }
+    public String getStatut() { 
+        return statut; 
+    }
+    
+    public void setStatut(String statut) { 
+        this.statut = statut; 
+    }
 
-    public List<CommandeItem> getItems() { return items; }
-    public void setItems(List<CommandeItem> items) { this.items = items; }
+    public List<CommandeItem> getItems() { 
+        return items; 
+    }
+    
+    public void setItems(List<CommandeItem> items) { 
+        this.items = items; 
+    }
 
-    @Override
+    @Override //de la classe JsonUtils.ToJson
     public String toJson() {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("id", id);

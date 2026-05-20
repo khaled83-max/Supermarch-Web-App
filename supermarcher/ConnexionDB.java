@@ -10,7 +10,7 @@ public class ConnexionDB {
             String host = CredentialManager.getDbHost();
             String port = CredentialManager.getDbPort();
             String dbName = CredentialManager.getDbName();
-            String url = "jdbc:mysql://" + host + ":" + port + "/" + dbName + "?useSSL=false&serverTimezone=UTC";
+            String url = "jdbc:mysql://" + host + ":" + port + "/" + dbName + "?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=UTC";
             String user = CredentialManager.getDbUser();
             String password = CredentialManager.getDbPassword();
 

@@ -17,5 +17,5 @@ echo ===================================================
 echo Ouvrez votre navigateur a l'adresse : http://localhost:8081/
 echo (Appuyez sur Ctrl+C pour arreter le serveur)
 echo.
-java -cp ".;lib/*" Main
+java -Dfile.encoding=UTF-8 -cp ".;lib/*" Main
 pause

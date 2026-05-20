@@ -82,11 +82,11 @@ public class CommandeDAO {
     }
 
     public List<Commande> getCommandesByClient(int clientId) {
-        return fetchCommandes("SELECT c.*, u.username FROM commandes c JOIN utilisateurs u ON c.client_id = u.id WHERE c.client_id = ? ORDER BY c.date_commande DESC", clientId);
+        return fetchCommandes("SELECT c.*, cl.username FROM commandes c JOIN clients cl ON c.client_id = cl.id WHERE c.client_id = ? ORDER BY c.date_commande DESC", clientId);
     }
 
     public List<Commande> getAllCommandes() {
-        return fetchCommandes("SELECT c.*, u.username FROM commandes c JOIN utilisateurs u ON c.client_id = u.id ORDER BY c.date_commande DESC", null);
+        return fetchCommandes("SELECT c.*, cl.username FROM commandes c JOIN clients cl ON c.client_id = cl.id ORDER BY c.date_commande DESC", null);
     }
 
     private List<Commande> fetchCommandes(String sql, Integer clientId) {

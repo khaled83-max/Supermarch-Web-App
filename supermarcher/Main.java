@@ -29,11 +29,12 @@ public class Main {
 
         // API Endpoints
         server.createContext("/api/produits", new ProduitsHandler());
-        server.createContext("/api/login", new LoginHandler());
-        server.createContext("/api/register", new RegisterHandler());
+        server.createContext("/api/admin/login", new AdminLoginHandler());
+        server.createContext("/api/client/login", new ClientLoginHandler());
+        server.createContext("/api/client/register", new ClientRegisterHandler());
         server.createContext("/api/commande", new CommandeHandler());
-        server.createContext("/api/commandes", new CommandesAdminHandler());
         server.createContext("/api/commandes/me", new CommandesClientHandler());
+        server.createContext("/api/commandes", new CommandesAdminHandler());
 
         // Static file serving (catch-all for root)
         server.createContext("/", new StaticFileHandler());
@@ -120,7 +121,8 @@ public class Main {
         }
     }
 
-    static class LoginHandler implements HttpHandler {
+    // === Admin Login: POST /api/admin/login ===
+    static class AdminLoginHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
             if ("POST".equals(exchange.getRequestMethod())) {
@@ -128,13 +130,13 @@ public class Main {
                 String username = JSONParser.getString(body, "username");
                 String password = JSONParser.getString(body, "password");
 
-                Utilisateur u = loginService.login(username, password);
+                Utilisateur u = loginService.loginAdmin(username, password);
                 if (u != null) {
                     Map<String, Object> resp = new HashMap<>();
                     resp.put("success", true);
                     resp.put("id", u.getId());
                     resp.put("username", u.getUsername());
-                    resp.put("role", u.getRole());
+                    resp.put("role", "admin");
                     sendResponse(exchange, 200, JSONUtils.mapToJson(resp));
                 } else {
                     sendResponse(exchange, 401, "{\"success\":false,\"error\":\"Identifiants incorrects\"}");
@@ -145,22 +147,54 @@ public class Main {
         }
     }
 
-    static class RegisterHandler implements HttpHandler {
+    // === Client Login: POST /api/client/login ===
+    static class ClientLoginHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange exchange) throws IOException {
             if ("POST".equals(exchange.getRequestMethod())) {
                 String body = getBody(exchange);
                 String username = JSONParser.getString(body, "username");
                 String password = JSONParser.getString(body, "password");
-                String role = JSONParser.getString(body, "role");
-                if (role == null) role = "client";
 
-                boolean success = loginService.register(username, password, role);
+                Utilisateur u = loginService.loginClient(username, password);
+                if (u != null) {
+                    Map<String, Object> resp = new HashMap<>();
+                    resp.put("success", true);
+                    resp.put("id", u.getId());
+                    resp.put("username", u.getUsername());
+                    resp.put("role", "client");
+                    sendResponse(exchange, 200, JSONUtils.mapToJson(resp));
+                } else {
+                    sendResponse(exchange, 401, "{\"success\":false,\"error\":\"Identifiants incorrects\"}");
+                }
+            } else {
+                sendResponse(exchange, 405, "{\"error\":\"Method Not Allowed\"}");
+            }
+        }
+    }
+
+    // === Client Register: POST /api/client/register ===
+    static class ClientRegisterHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if ("POST".equals(exchange.getRequestMethod())) {
+                String body = getBody(exchange);
+                String username = JSONParser.getString(body, "username");
+                String password = JSONParser.getString(body, "password");
+
+                if (username == null || username.trim().isEmpty() || password == null || password.trim().isEmpty()) {
+                    sendResponse(exchange, 400, "{\"success\":false,\"error\":\"Champs requis manquants\"}");
+                    return;
+                }
+
+                boolean success = loginService.registerClient(username.trim(), password);
                 if (success) {
                     sendResponse(exchange, 201, "{\"success\":true}");
                 } else {
-                    sendResponse(exchange, 400, "{\"success\":false,\"error\":\"Username exists\"}");
+                    sendResponse(exchange, 400, "{\"success\":false,\"error\":\"Ce nom d'utilisateur existe deja\"}");
                 }
+            } else {
+                sendResponse(exchange, 405, "{\"error\":\"Method Not Allowed\"}");
             }
         }
     }

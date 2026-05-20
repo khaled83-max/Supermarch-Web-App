@@ -277,7 +277,7 @@ let currentRole = localStorage.getItem('sm_currentRole');
 let currentId = localStorage.getItem('sm_currentId');
 
 if (!currentUser || !currentRole) {
-  window.location.href = 'login.html';
+  window.location.href = 'index.html';
   throw new Error("Redirecting to login...");
 }
 
@@ -319,7 +319,7 @@ function initTheme() {
 
 function seDeconnecter() {
   localStorage.clear();
-  window.location.href = 'login.html';
+  window.location.href = 'index.html';
 }
 
 function showToast(msg, type='success') {

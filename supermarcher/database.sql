@@ -7,10 +7,22 @@ CREATE DATABASE IF NOT EXISTS supermarche_java;
 USE supermarche_java;
 
 -- ============================================
+--  NETTOYAGE (supprime tout pour repartir propre)
+-- ============================================
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS commande_items;
+DROP TABLE IF EXISTS commandes;
+DROP TABLE IF EXISTS produits;
+DROP TABLE IF EXISTS admins;
+DROP TABLE IF EXISTS clients;
+DROP TABLE IF EXISTS utilisateurs;
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- ============================================
 --  TABLES
 -- ============================================
 
-CREATE TABLE IF NOT EXISTS produits (
+CREATE TABLE produits (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,
     prix DECIMAL(10,3) NOT NULL,
@@ -20,24 +32,30 @@ CREATE TABLE IF NOT EXISTS produits (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS utilisateurs (
+CREATE TABLE admins (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(100) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    role ENUM('admin', 'client') NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE IF NOT EXISTS commandes (
+CREATE TABLE clients (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE commandes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     client_id INT NOT NULL,
     total DECIMAL(10,3) NOT NULL,
     date_commande TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     statut VARCHAR(50) DEFAULT 'En attente',
-    FOREIGN KEY (client_id) REFERENCES utilisateurs(id)
+    FOREIGN KEY (client_id) REFERENCES clients(id)
 );
 
-CREATE TABLE IF NOT EXISTS commande_items (
+CREATE TABLE commande_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     commande_id INT NOT NULL,
     produit_id INT NOT NULL,
@@ -88,9 +106,10 @@ INSERT INTO produits (nom, prix, quantite, categorie, image_emoji) VALUES
 ('Liquide Vaisselle', 3.200, 40, 'Hygiène & Entretien', '🧼'),
 ('Papier Toilette (x6)', 5.800, 35, 'Hygiène & Entretien', '🧻');
 
--- Utilisateurs par defaut
--- Les mots de passe seront hachés via l'API, mais nous insérons ici des utilisateurs avec des hachages générés par notre PasswordUtils (ex: salt:hash)
+-- Admins et Clients par defaut
 -- admin123 hash pre-calculé
-INSERT INTO utilisateurs (username, password_hash, role) VALUES 
-('Admin', '1b2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:194092d71325dc52741958335a112740669e7029b7cbb60ccb3a824c110a96ce', 'admin'),
-('Ali', '1b2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:49f5c614ac431ba6019a4915e36c1c88cc90480412d81e71821341ee7a13f033', 'client');
+INSERT INTO admins (username, password_hash) VALUES 
+('Admin', '1b2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:194092d71325dc52741958335a112740669e7029b7cbb60ccb3a824c110a96ce');
+
+INSERT INTO clients (username, password_hash) VALUES 
+('Ali', '1b2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:49f5c614ac431ba6019a4915e36c1c88cc90480412d81e71821341ee7a13f033');

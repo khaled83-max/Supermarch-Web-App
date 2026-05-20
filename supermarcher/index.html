@@ -2,11 +2,313 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>SuperMarché</title>
-  <script>
-    window.location.href = 'login.html';
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SuperMarché — Bienvenue</title>
+  <meta name="description" content="SuperMarché - Système de gestion de supermarché moderne. Accédez à votre espace client ou administrateur.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <style>
+    .landing-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated gradient background */
+    .landing-page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.15), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(16, 185, 129, 0.08), transparent),
+        radial-gradient(ellipse 60% 40% at 20% 80%, rgba(244, 63, 94, 0.06), transparent);
+      animation: bgPulse 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgPulse {
+      0% { opacity: 0.7; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.05); }
+    }
+
+    /* Floating particles */
+    .particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--primary);
+      opacity: 0.08;
+      animation: float linear infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.08; }
+      90% { opacity: 0.08; }
+      100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+    }
+
+    .landing-container {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 40px 24px;
+      max-width: 520px;
+      width: 100%;
+    }
+
+    .brand-icon {
+      font-size: 72px;
+      margin-bottom: 16px;
+      animation: bounceIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      filter: drop-shadow(0 8px 24px rgba(99, 102, 241, 0.3));
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(0.3) translateY(40px); opacity: 0; }
+      60% { transform: scale(1.05); }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      animation: slideUp 0.6s 0.2s both;
+    }
+
+    .brand-subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 400;
+      margin-bottom: 48px;
+      animation: slideUp 0.6s 0.35s both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      animation: slideUp 0.6s 0.5s both;
+    }
+
+    .portal-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-lg);
+      padding: 36px 24px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .portal-card.admin::before {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(139, 92, 246, 0.05));
+    }
+
+    .portal-card.client::before {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(52, 211, 153, 0.05));
+    }
+
+    .portal-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .portal-card:hover::before {
+      opacity: 1;
+    }
+
+    .portal-card:active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
+    .portal-icon {
+      font-size: 48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .portal-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+    }
+
+    .portal-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    .portal-arrow {
+      font-size: 20px;
+      color: var(--text-light);
+      transition: var(--transition);
+      position: relative;
+      z-index: 1;
+    }
+
+    .portal-card:hover .portal-arrow {
+      color: var(--primary);
+      transform: translateX(4px);
+    }
+
+    /* Theme switch */
+    .theme-switch {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-pill);
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      transition: var(--transition);
+      z-index: 10;
+    }
+    .theme-switch:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .footer-text {
+      position: relative;
+      z-index: 1;
+      margin-top: 48px;
+      color: var(--text-light);
+      font-size: 12px;
+      animation: slideUp 0.6s 0.7s both;
+    }
+
+    @media (max-width: 480px) {
+      .portal-grid { grid-template-columns: 1fr; }
+      .brand-title { font-size: 32px; }
+    }
+  </style>
 </head>
-<body>
+<body class="dark-theme">
+
+<button class="theme-switch" id="themeSwitchBtn" onclick="toggleTheme()" title="Changer le thème">☀️</button>
+
+<div class="landing-page">
+  <!-- Particles -->
+  <div class="particles" id="particles"></div>
+
+  <div class="landing-container">
+    <div class="brand-icon">🛍️</div>
+    <h1 class="brand-title">SuperMarché</h1>
+    <p class="brand-subtitle">Retail Management System — Choisissez votre espace</p>
+
+    <div class="portal-grid">
+      <a href="admin-login.html" class="portal-card admin" id="portalAdmin">
+        <div class="portal-icon">👔</div>
+        <div class="portal-label">Espace Admin</div>
+        <div class="portal-desc">Gestion des produits, commandes et stock</div>
+        <div class="portal-arrow">→</div>
+      </a>
+
+      <a href="client-login.html" class="portal-card client" id="portalClient">
+        <div class="portal-icon">🛒</div>
+        <div class="portal-label">Espace Client</div>
+        <div class="portal-desc">Parcourir le catalogue et commander</div>
+        <div class="portal-arrow">→</div>
+      </a>
+    </div>
+
+    <div class="footer-text">© 2026 SuperMarché — Tous droits réservés</div>
+  </div>
+</div>
+
+<script>
+// Theme
+function toggleTheme() {
+  const isDark = document.body.classList.contains('dark-theme');
+  if (isDark) {
+    document.body.classList.remove('dark-theme');
+    localStorage.setItem('sm_theme', 'light');
+    document.getElementById('themeSwitchBtn').textContent = '🌙';
+  } else {
+    document.body.classList.add('dark-theme');
+    localStorage.setItem('sm_theme', 'dark');
+    document.getElementById('themeSwitchBtn').textContent = '☀️';
+  }
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('sm_theme') || 'dark';
+  if (saved === 'light') {
+    document.body.classList.remove('dark-theme');
+    document.getElementById('themeSwitchBtn').textContent = '🌙';
+  } else {
+    document.body.classList.add('dark-theme');
+    document.getElementById('themeSwitchBtn').textContent = '☀️';
+  }
+}
+
+// Particles
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 6 + 2;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    container.appendChild(p);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  createParticles();
+});
+</script>
 </body>
 </html>
