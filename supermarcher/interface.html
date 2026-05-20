@@ -469,7 +469,7 @@ function renderCommandesAdmin() {
         <td>${c.client}</td>
         <td style="max-width: 250px; line-height: 1.5; font-size: 13px; color: var(--text-muted);">${itemsHtml}</td>
         <td>${c.total.toFixed(3)}</td>
-        <td>${c.date.split(' ')[0]}</td>
+        <td>${c.date.split('.')[0]}</td>
       </tr>
       `;
     }).join('');
@@ -559,7 +559,7 @@ function renderMesCommandes() {
         <td>#${c.id}</td>
         <td style="max-width: 250px; line-height: 1.5; font-size: 13px; color: var(--text-muted);">${itemsHtml}</td>
         <td>${c.total.toFixed(3)}</td>
-        <td>${c.date.split(' ')[0]}</td>
+        <td>${c.date.split('.')[0]}</td>
       </tr>
       `;
     }).join('');
