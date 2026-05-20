@@ -16,7 +16,6 @@ DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS produits;
 DROP TABLE IF EXISTS admins;
 DROP TABLE IF EXISTS clients;
-DROP TABLE IF EXISTS utilisateurs;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ============================================
