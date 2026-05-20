@@ -12,6 +12,7 @@ USE supermarche_java;
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS commande_items;
 DROP TABLE IF EXISTS commandes;
+DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS produits;
 DROP TABLE IF EXISTS admins;
 DROP TABLE IF EXISTS clients;
@@ -63,6 +64,16 @@ CREATE TABLE commande_items (
     prix_unitaire DECIMAL(10,3) NOT NULL,
     FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
     FOREIGN KEY (produit_id) REFERENCES produits(id)
+);
+
+CREATE TABLE notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    titre VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    client_id INT NULL,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE
 );
 
 -- ============================================

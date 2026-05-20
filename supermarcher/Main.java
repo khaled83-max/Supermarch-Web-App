@@ -20,6 +20,8 @@ public class Main {
     private static ProduitDAO produitDAO = new ProduitDAO();
     private static CommandeDAO commandeDAO = new CommandeDAO();
     private static LoginService loginService = new LoginService();
+    private static NotificationDAO notificationDAO = new NotificationDAO();
+    private static ClientDAO clientDAO = new ClientDAO();
 
     public static void main(String[] args) throws Exception {
         // Ensure connection works
@@ -35,6 +37,10 @@ public class Main {
         server.createContext("/api/commande", new CommandeHandler());
         server.createContext("/api/commandes/me", new CommandesClientHandler());
         server.createContext("/api/commandes", new CommandesAdminHandler());
+        
+        server.createContext("/api/clients", new ClientsHandler());
+        server.createContext("/api/admin/notifications", new AdminNotificationsHandler());
+        server.createContext("/api/client/notifications", new ClientNotificationsHandler());
 
         // Static file serving (catch-all for root)
         server.createContext("/", new StaticFileHandler());
@@ -250,6 +256,82 @@ public class Main {
                 } else {
                     sendResponse(exchange, 400, "{\"error\":\"Missing clientId\"}");
                 }
+            }
+        }
+    }
+
+    static class ClientsHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if ("GET".equals(exchange.getRequestMethod())) {
+                List<Utilisateur> clients = clientDAO.getAllClients();
+                sendResponse(exchange, 200, JSONUtils.listToJson(clients));
+            } else {
+                sendResponse(exchange, 405, "{\"error\":\"Method Not Allowed\"}");
+            }
+        }
+    }
+
+    static class AdminNotificationsHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if ("POST".equals(exchange.getRequestMethod())) {
+                String body = getBody(exchange);
+                String titre = JSONParser.getString(body, "titre");
+                String message = JSONParser.getString(body, "message");
+                Integer clientId = JSONParser.getInt(body, "clientId");
+
+                if (titre != null && message != null) {
+                    Notification n = new Notification(titre, message, clientId);
+                    boolean success = notificationDAO.sendNotification(n);
+                    sendResponse(exchange, success ? 201 : 500, "{\"success\":" + success + "}");
+                } else {
+                    sendResponse(exchange, 400, "{\"error\":\"Missing fields\"}");
+                }
+            } else {
+                sendResponse(exchange, 405, "{\"error\":\"Method Not Allowed\"}");
+            }
+        }
+    }
+
+    static class ClientNotificationsHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            String method = exchange.getRequestMethod();
+            String path = exchange.getRequestURI().getPath();
+
+            if ("GET".equals(method)) {
+                String query = exchange.getRequestURI().getQuery();
+                int clientId = -1;
+                if (query != null && query.contains("clientId=")) {
+                    try {
+                        String idStr = query.split("clientId=")[1].split("&")[0];
+                        clientId = Integer.parseInt(idStr);
+                    } catch (Exception e) {}
+                }
+                
+                if (clientId != -1) {
+                    List<Notification> notifs = notificationDAO.getNotificationsForClient(clientId);
+                    sendResponse(exchange, 200, JSONUtils.listToJson(notifs));
+                } else {
+                    sendResponse(exchange, 400, "{\"error\":\"Missing clientId\"}");
+                }
+            } else if ("PUT".equals(method)) {
+                // Handle /api/client/notifications/{id}/read
+                String[] parts = path.split("/");
+                if (parts.length >= 5 && "read".equals(parts[4])) {
+                    try {
+                        int id = Integer.parseInt(parts[3]);
+                        boolean success = notificationDAO.markAsRead(id);
+                        sendResponse(exchange, success ? 200 : 400, "{\"success\":" + success + "}");
+                    } catch (NumberFormatException e) {
+                        sendResponse(exchange, 400, "{\"error\":\"Invalid ID\"}");
+                    }
+                } else {
+                    sendResponse(exchange, 400, "{\"error\":\"Invalid path\"}");
+                }
+            } else {
+                sendResponse(exchange, 405, "{\"error\":\"Method Not Allowed\"}");
             }
         }
     }

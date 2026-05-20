@@ -2,6 +2,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ClientDAO {
 
@@ -40,5 +42,26 @@ public class ClientDAO {
             e.printStackTrace();
         }
         return false;
+    }
+
+    public List<Utilisateur> getAllClients() {
+        List<Utilisateur> clients = new ArrayList<>();
+        String sql = "SELECT * FROM clients";
+        try (Connection conn = ConnexionDB.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql);
+             ResultSet rs = pstmt.executeQuery()) {
+            
+            while (rs.next()) {
+                clients.add(new Utilisateur(
+                        rs.getInt("id"),
+                        rs.getString("username"),
+                        rs.getString("password_hash"),
+                        "client"
+                ));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return clients;
     }
 }
