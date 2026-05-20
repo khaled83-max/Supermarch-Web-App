@@ -92,5 +92,5 @@ INSERT INTO produits (nom, prix, quantite, categorie, image_emoji) VALUES
 -- Les mots de passe seront hachés via l'API, mais nous insérons ici des utilisateurs avec des hachages générés par notre PasswordUtils (ex: salt:hash)
 -- admin123 hash pre-calculé
 INSERT INTO utilisateurs (username, password_hash, role) VALUES 
-('Admin', '1b2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:15e2b0d3c33891ebb0f1ef609ec419420c20e320ce94c65fbc8c3312448eb225', 'admin'),
-('Ali', '1b2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:c81881ec379cb39d2cffc5b96eeefc34ab5141c25178696ab1496b6b7cfcd490', 'client');
+('Admin', '1b2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:194092d71325dc52741958335a112740669e7029b7cbb60ccb3a824c110a96ce', 'admin'),
+('Ali', '1b2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d:49f5c614ac431ba6019a4915e36c1c88cc90480412d81e71821341ee7a13f033', 'client');
