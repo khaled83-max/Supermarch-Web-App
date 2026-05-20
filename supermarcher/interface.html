@@ -180,7 +180,7 @@
       <div class="page" id="page-commandes">
         <div class="panel">
           <table>
-            <thead><tr><th>#</th><th>Client</th><th>Total (DT)</th><th>Date</th></tr></thead>
+            <thead><tr><th>#</th><th>Client</th><th>Produits</th><th>Total (DT)</th><th>Date</th></tr></thead>
             <tbody id="commandesTableBody"></tbody>
           </table>
           <p id="noCommandes" style="text-align:center; padding:24px;">Aucune commande pour le moment.</p>
@@ -238,7 +238,7 @@
       <div class="page" id="page-mescommandes">
         <div class="panel">
           <table>
-            <thead><tr><th>#</th><th>Total (DT)</th><th>Date</th></tr></thead>
+            <thead><tr><th>#</th><th>Produits</th><th>Total (DT)</th><th>Date</th></tr></thead>
             <tbody id="mesCommandesBody"></tbody>
           </table>
           <p id="noMesCommandes" style="text-align:center; padding:24px;">Vous n'avez pas encore commandé.</p>
@@ -459,14 +459,20 @@ function renderCommandesAdmin() {
     tbody.innerHTML = '';
   } else {
     document.getElementById('noCommandes').style.display = 'none';
-    tbody.innerHTML = commandes.map(c => `
+    tbody.innerHTML = commandes.map(c => {
+      const itemsHtml = c.items && c.items.length > 0 
+        ? c.items.map(i => `${i.quantite}x ${i.produit.nom}`).join('<br>')
+        : 'Aucun produit';
+      return `
       <tr>
         <td>#${c.id}</td>
         <td>${c.client}</td>
+        <td style="max-width: 250px; line-height: 1.5; font-size: 13px; color: var(--text-muted);">${itemsHtml}</td>
         <td>${c.total.toFixed(3)}</td>
         <td>${c.date.split(' ')[0]}</td>
       </tr>
-    `).join('');
+      `;
+    }).join('');
   }
 }
 
@@ -544,13 +550,19 @@ function renderMesCommandes() {
     tbody.innerHTML = '';
   } else {
     document.getElementById('noMesCommandes').style.display = 'none';
-    tbody.innerHTML = commandes.map(c => `
+    tbody.innerHTML = commandes.map(c => {
+      const itemsHtml = c.items && c.items.length > 0 
+        ? c.items.map(i => `${i.quantite}x ${i.produit.nom}`).join('<br>')
+        : 'Aucun produit';
+      return `
       <tr>
         <td>#${c.id}</td>
+        <td style="max-width: 250px; line-height: 1.5; font-size: 13px; color: var(--text-muted);">${itemsHtml}</td>
         <td>${c.total.toFixed(3)}</td>
         <td>${c.date.split(' ')[0]}</td>
       </tr>
-    `).join('');
+      `;
+    }).join('');
   }
 }
 

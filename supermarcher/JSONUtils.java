@@ -44,6 +44,8 @@ public class JSONUtils {
                 sb.append(mapToJson((Map<String, Object>) value));
             } else if (value instanceof List) {
                 sb.append(listToJson((List<?>) value));
+            } else if (value instanceof ToJson) {
+                sb.append(((ToJson) value).toJson());
             } else {
                 sb.append(quote(value.toString()));
             }
