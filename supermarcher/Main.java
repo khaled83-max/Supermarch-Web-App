@@ -348,6 +348,10 @@ public class Main {
             path = path.replace("..", "");
             
             File file = new File(System.getProperty("user.dir") + path);
+            if (!file.exists()) {
+                // If launched from IntelliJ project root, look inside the supermarcher folder
+                file = new File(System.getProperty("user.dir") + "/supermarcher" + path);
+            }
             if (file.exists() && !file.isDirectory()) {
                 String mime = Files.probeContentType(file.toPath());
                 if (path.endsWith(".css")) mime = "text/css";

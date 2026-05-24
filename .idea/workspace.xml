@@ -5,7 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="e134033d-3223-4c5e-8579-30d3c9250f45" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/supermarcher.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/supermarcher.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/supermarcher/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/supermarcher/Main.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
