@@ -8,10 +8,14 @@ public class CredentialManager {
     private static Properties properties = new Properties();
 
     static {
-        try (FileInputStream in = new FileInputStream(CONFIG_FILE)) {
-            properties.load(in);
+        try (java.io.InputStream in = CredentialManager.class.getClassLoader().getResourceAsStream(CONFIG_FILE)) {
+            if (in != null) {
+                properties.load(in);
+            } else {
+                System.err.println("Warning: " + CONFIG_FILE + " not found in classpath. Falling back to defaults.");
+            }
         } catch (IOException e) {
-            System.err.println("Warning: " + CONFIG_FILE + " not found. Falling back to defaults.");
+            System.err.println("Warning: Error reading " + CONFIG_FILE + ". Falling back to defaults.");
         }
     }
 
