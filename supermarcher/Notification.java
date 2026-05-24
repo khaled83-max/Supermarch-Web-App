@@ -26,12 +26,24 @@ public class Notification implements JSONUtils.ToJson {
         this.isRead = false;
     }
 
-    public int getId() { return id; }
-    public String getTitre() { return titre; }
-    public String getMessage() { return message; }
-    public Integer getClientId() { return clientId; }
-    public boolean isRead() { return isRead; }
-    public String getCreatedAt() { return createdAt; }
+    public int getId() { 
+        return id; 
+    }
+    public String getTitre() { 
+        return titre; 
+    }
+    public String getMessage() { 
+        return message; 
+    }
+    public Integer getClientId() { 
+        return clientId; 
+    }
+    public boolean isRead() { 
+        return isRead; 
+    }
+    public String getCreatedAt() { 
+        return createdAt; 
+    }
 
     @Override
     public String toJson() {
