@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TekUp SuperMarket — Connexion Admin</title>
+  <meta name="description" content="Espace administrateur TekUp SuperMarket - Connectez-vous pour gérer les produits, commandes et stock.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+<div class="login-page" id="loginPage">
+  <div class="bg-particles"></div>
+
+  <button class="login-theme-switch" id="themeSwitchBtn" onclick="toggleTheme()" title="Changer le thème">☀️</button>
+
+  <div class="login-container">
+    <div class="login-card">
+      <a href="index.html" style="text-decoration:none; color:var(--text-muted); font-size:13px; display:inline-flex; align-items:center; gap:6px; margin-bottom:16px; transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">&larr; Retour à l'accueil</a>
+
+      <div class="brand">
+        <div class="brand-icon-wrapper">🛍️</div>
+        <h1>TekUp SuperMarket</h1>
+        <p>Accès réservé aux administrateurs</p>
+      </div>
+
+      <div class="form-view active" id="view-login">
+        <div class="form-error" id="errorMsg">
+          <span>⚠️</span><span id="errorText">Identifiants incorrects.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="loginNom">Nom d'utilisateur</label>
+          <div class="input-wrapper">
+            <input type="text" id="loginNom" placeholder="Admin" value="Admin" autocomplete="username" autofocus>
+            <span class="input-icon" id="iconUser"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loginMdp">Mot de passe</label>
+          <div class="input-wrapper">
+            <input type="password" id="loginMdp" placeholder="••••••••" value="admin123" autocomplete="current-password">
+            <span class="input-icon" id="iconPass"></span>
+            <button class="password-toggle" id="passToggle" onclick="togglePassword()" type="button" title="Afficher/masquer">👁</button>
+          </div>
+        </div>
+
+        <button class="btn-submit" id="loginBtn" onclick="seConnecter()">
+          <span class="spinner"></span>
+          <span class="btn-text">Se connecter</span>
+        </button>
+
+        <div class="credentials-hint" id="credHint">
+          <strong>🔑 Accès Test</strong>
+          <div class="hint-row">
+            <span>Admin: <strong>Admin / admin123</strong></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+function togglePassword() {
+  const input = document.getElementById('loginMdp');
+  input.type = input.type === 'password' ? 'text' : 'password';
+}
+
+function showToast(msg, type='success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="icon">${type==='success'?'✓':'✕'}</span> ${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function toggleTheme() {
+  const isDark = document.body.classList.contains('dark-theme');
+  if (isDark) {
+    document.body.classList.remove('dark-theme');
+    localStorage.setItem('sm_theme', 'light');
+    document.getElementById('themeSwitchBtn').textContent = '🌙';
+  } else {
+    document.body.classList.add('dark-theme');
+    localStorage.setItem('sm_theme', 'dark');
+    document.getElementById('themeSwitchBtn').textContent = '☀️';
+  }
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('sm_theme') || 'dark';
+  if (saved === 'light') {
+    document.body.classList.remove('dark-theme');
+    document.getElementById('themeSwitchBtn').textContent = '🌙';
+  } else {
+    document.body.classList.add('dark-theme');
+    document.getElementById('themeSwitchBtn').textContent = '☀️';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initTheme);
+
+async function seConnecter() {
+  const btn = document.getElementById('loginBtn');
+  btn.classList.add('loading');
+  document.getElementById('errorMsg').classList.remove('visible');
+
+  const username = document.getElementById('loginNom').value;
+  const password = document.getElementById('loginMdp').value;
+
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+
+    if (res.ok && data.success) {
+      localStorage.setItem('sm_currentUser', data.username);
+      localStorage.setItem('sm_currentRole', 'admin');
+      localStorage.setItem('sm_currentId', data.id);
+
+      btn.classList.add('success');
+      setTimeout(() => { window.location.href = 'interface.html'; }, 500);
+    } else {
+      document.getElementById('errorMsg').classList.add('visible');
+      document.getElementById('errorText').textContent = data.error || "Identifiants incorrects.";
+    }
+  } catch (e) {
+    document.getElementById('errorMsg').classList.add('visible');
+    document.getElementById('errorText').textContent = "Erreur de connexion au serveur.";
+  } finally {
+    btn.classList.remove('loading');
+  }
+}
+
+// Allow Enter key to submit
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') seConnecter();
+});
+</script>
+</body>
+</html>

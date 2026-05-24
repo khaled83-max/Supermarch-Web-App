@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TekUp SuperMarket — Interface</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/interface.css">
+  <style>
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--surface-border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .skeleton-card {
+      background: var(--surface);
+      border-radius: 12px;
+      height: 140px;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 0.3; } 100% { opacity: 0.6; } }
+    .error-banner {
+      background: var(--error);
+      color: white;
+      padding: 12px 24px;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body class="dark-theme">
+
+<div class="error-banner" id="errorBanner">⚠️ Impossible de contacter le serveur API.</div>
+
+<div class="app" id="app" style="display: flex;">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🛍️</div>
+      <h2 style="display:none">TekUp SuperMarket</h2>
+      <span id="roleLabel" style="display:none"></span>
+    </div>
+
+    <div id="navAdmin">
+      <button class="nav-item active" onclick="showPage('dashboard')" data-tooltip="Tableau de bord">
+        <span class="icon">📊</span>
+      </button>
+      <button class="nav-item" onclick="showPage('produits')" data-tooltip="Produits">
+        <span class="icon">📦</span>
+      </button>
+      <button class="nav-item" onclick="showPage('commandes')" data-tooltip="Commandes">
+        <span class="icon">📋</span>
+        <span class="badge-count" id="nbCommandes">0</span>
+      </button>
+      <button class="nav-item" onclick="showPage('stock')" data-tooltip="Alertes Stock">
+        <span class="icon">⚠️</span>
+      </button>
+      <button class="nav-item" onclick="showPage('notifications')" data-tooltip="Notifications">
+        <span class="icon">📣</span>
+      </button>
+    </div>
+
+    <div id="navClient" style="display:none">
+      <button class="nav-item active" onclick="showPage('catalogue')" data-tooltip="Catalogue">
+        <span class="icon">🏪</span>
+      </button>
+      <button class="nav-item" onclick="showPage('panier')" data-tooltip="Mon Panier">
+        <span class="icon">🛒</span>
+        <span class="badge-count" id="nbPanier">0</span>
+      </button>
+      <button class="nav-item" onclick="showPage('mescommandes')" data-tooltip="Mes Commandes">
+        <span class="icon">📦</span>
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="theme-switch-btn" id="themeSwitchBtn" onclick="toggleTheme()" title="Thème">☀️</button>
+      
+      <div class="user-info">
+        <div class="avatar admin" id="sidebarAvatar">A</div>
+        <div class="user-info-text">
+          <div class="name" id="sidebarNom">Admin</div>
+          <div class="role" id="sidebarRole">Administrateur</div>
+        </div>
+      </div>
+      
+      <button class="nav-item" onclick="seDeconnecter()" data-tooltip="Se déconnecter">
+        <span class="icon">🚪</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper" style="flex:1;">
+    
+    <!-- Top Header Bar -->
+    <header class="top-header">
+      <div class="page-title">
+        <span class="icon">🛍️</span>
+        <span id="headerPageTitle">TekUp SuperMarket</span>
+      </div>
+      <div class="header-actions">
+        <div class="notifications-wrapper" style="position:relative;">
+          <span class="bell-icon" id="bellIcon" onclick="toggleNotifications()">
+            🔔<span class="bell-badge" id="bellBadge" style="display:none;">0</span>
+          </span>
+          <div class="notifications-dropdown" id="notifDropdown" style="display:none;">
+            <div class="notif-header">Notifications</div>
+            <div class="notif-list" id="notifList">
+              <div style="padding:16px; text-align:center; color:var(--text-muted); font-size:13px;">Aucune notification</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      
+      <!-- Dashboard (admin) -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Produits</div>
+            <div class="stat-value" id="stat-produits">0</div>
+            <div class="stat-sub">en catalogue</div>
+            <div class="stat-icon-chip">📦</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Commandes</div>
+            <div class="stat-value" id="stat-commandes">0</div>
+            <div class="stat-sub">passées au total</div>
+            <div class="stat-icon-chip">📋</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Stock bas</div>
+            <div class="stat-value" id="stat-alertes">0</div>
+            <div class="stat-sub">alertes actives</div>
+            <div class="stat-icon-chip">⚠️</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Revenus</div>
+            <div class="stat-value" id="stat-revenus">0</div>
+            <div class="stat-sub">DT total</div>
+            <div class="stat-icon-chip">💰</div>
+          </div>
+        </div>
+
+        <div class="dashboard-panels">
+          <div class="panel" style="grid-column: span 2;">
+            <h2>Aperçu des produits</h2>
+            <div style="overflow-x:auto;">
+              <table id="dashTable">
+                <thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Statut</th></tr></thead>
+                <tbody id="dashTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Produits (admin) -->
+      <div class="page" id="page-produits">
+        <div class="form-inline-bar">
+          <span style="font-size:18px; font-weight:800; margin-right:12px;">+</span>
+          <input type="text" id="pNom" placeholder="Nom du produit">
+          <input type="number" id="pPrix" placeholder="Prix (DT)" step="0.01">
+          <input type="number" id="pQte" placeholder="Quantité">
+          <input type="text" id="pCat" placeholder="Catégorie (ex: Boissons)">
+          <input type="text" id="pEmoji" placeholder="Emoji (ex: 📦)" style="width:100px;">
+          <button class="btn btn-primary" onclick="ajouterProduit()">Ajouter</button>
+        </div>
+        
+        <div class="panel">
+          <table>
+            <thead><tr><th>Produit</th><th>Prix (DT)</th><th>Stock</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody id="produitsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Commandes (admin) -->
+      <div class="page" id="page-commandes">
+        <div class="panel">
+          <table>
+            <thead><tr><th>#</th><th>Client</th><th>Produits</th><th>Total (DT)</th><th>Date</th></tr></thead>
+            <tbody id="commandesTableBody"></tbody>
+          </table>
+          <p id="noCommandes" style="text-align:center; padding:24px;">Aucune commande pour le moment.</p>
+        </div>
+      </div>
+
+      <!-- Alertes Stock (admin) -->
+      <div class="page" id="page-stock">
+        <div class="panel">
+          <div id="alertesSection"></div>
+        </div>
+      </div>
+
+      <!-- Notifications (admin) -->
+      <div class="page" id="page-notifications">
+        <div class="panel" style="max-width: 600px;">
+          <h2>Envoyer une notification</h2>
+          <div style="margin-top:24px; display:flex; flex-direction:column; gap:16px;">
+            <div>
+              <label style="display:block; margin-bottom:8px; font-weight:600;">Titre</label>
+              <input type="text" id="notifTitre" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--surface-border); background:var(--surface); color:var(--text);" placeholder="Ex: Promotion Spéciale">
+            </div>
+            <div>
+              <label style="display:block; margin-bottom:8px; font-weight:600;">Message</label>
+              <textarea id="notifMessage" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--surface-border); background:var(--surface); color:var(--text); height:100px;" placeholder="Détails de la notification..."></textarea>
+            </div>
+            <div>
+              <label style="display:block; margin-bottom:8px; font-weight:600;">Destinataire</label>
+              <select id="notifTarget" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--surface-border); background:var(--surface); color:var(--text);">
+                <option value="">Tous les clients (Diffusion générale)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="envoyerNotification()" style="padding:12px;">Envoyer la notification 📣</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Catalogue (client) -->
+      <div class="page" id="page-catalogue">
+        <div class="catalogue-controls" style="display:flex; justify-content:space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap;">
+          <div class="category-tabs" id="categoryTabs" style="display:flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
+            <button class="tab-btn active" onclick="filterCategory('Tous')">Tous</button>
+            <button class="tab-btn" onclick="filterCategory('Viandes & Poissons')">🥩 Viandes & Poissons</button>
+            <button class="tab-btn" onclick="filterCategory('Légumes & Fruits')">🥦 Légumes & Fruits</button>
+            <button class="tab-btn" onclick="filterCategory('Produits Laitiers')">🥛 Laitiers</button>
+            <button class="tab-btn" onclick="filterCategory('Boissons')">🧃 Boissons</button>
+            <button class="tab-btn" onclick="filterCategory('Hygiène & Entretien')">🧴 Hygiène</button>
+          </div>
+          <div class="search-bar" style="max-width: 300px; width: 100%;">
+            <input type="text" id="searchCatalogue" placeholder="Rechercher..." oninput="searchProducts(this.value)" style="width:100%; padding: 8px 16px; border-radius: 20px; border: 1px solid var(--surface-border); background: var(--surface); color: var(--text);">
+          </div>
+        </div>
+        <div class="product-grid" id="productGrid">
+            <!-- Skeleton items populated by JS before fetch -->
+        </div>
+      </div>
+
+      <!-- Panier (client) -->
+      <div class="page" id="page-panier">
+        <div class="panel" style="max-width: 600px; margin: 0 auto;">
+          <h2 style="border-bottom:1px solid var(--surface-border); padding-bottom:16px; margin-bottom:16px;">Mon Panier</h2>
+          <div class="panier-items" id="panierItems"></div>
+          
+          <div class="panier-total" id="panierTotal" style="display:none; margin-top:24px; padding-top:16px; border-top:1px solid var(--surface-border);">
+            <span class="t-label" style="font-size:14px; color:var(--text-muted); font-weight:600;">Total à payer</span>
+            <span class="t-value" id="panierTotalVal" style="font-size:24px; font-weight:800;">0 DT</span>
+          </div>
+          
+          <p id="panierVide" style="text-align:center; padding:40px 0;">Votre panier est vide.</p>
+          
+          <div id="panierBtns" style="display:none; flex-direction:column; gap:12px; margin-top:24px;">
+            <button class="btn btn-primary" style="padding:16px;" onclick="passerCommande()">Commander →</button>
+            <button class="btn btn-danger" onclick="viderPanier()">Vider le panier</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mes Commandes (client) -->
+      <div class="page" id="page-mescommandes">
+        <div class="panel">
+          <table>
+            <thead><tr><th>#</th><th>Produits</th><th>Total (DT)</th><th>Date</th></tr></thead>
+            <tbody id="mesCommandesBody"></tbody>
+          </table>
+          <p id="noMesCommandes" style="text-align:center; padding:24px;">Vous n'avez pas encore commandé.</p>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Recu Modal -->
+<div class="modal-overlay recu" id="recuModal">
+  <div class="modal">
+    <h3 style="margin-bottom:16px;">🧾 Reçu</h3>
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;" id="recuClient"></p>
+    <div id="recuLines"></div>
+    <div class="recu-total" style="display:flex; justify-content:space-between; margin-top:16px; padding-top:16px; border-top:2px solid var(--surface-border);">
+      <span style="font-weight:600;">Total</span>
+      <span id="recuTotal" style="font-weight:800; color:var(--primary);"></span>
+    </div>
+    <div class="modal-actions" style="display:flex; gap:12px; margin-top:24px;">
+      <button class="btn btn-primary" onclick="confirmerCommande()" style="flex:1;">Confirmer ✓</button>
+      <button class="btn btn-danger" onclick="fermerModal()" style="flex:1;">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// =============================================================
+// API INTEGRATION & LOGIC
+// =============================================================
+let currentUser = localStorage.getItem('sm_currentUser');
+let currentRole = localStorage.getItem('sm_currentRole');
+let currentId = localStorage.getItem('sm_currentId');
+
+if (!currentUser || !currentRole) {
+  window.location.href = 'index.html';
+  throw new Error("Redirecting to login...");
+}
+
+let produits = [];
+let filteredProduits = [];
+let panier = [];
+let commandes = [];
+let activeCategory = 'Tous';
+let searchQuery = '';
+
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+  initApp();
+});
+
+function toggleTheme() {
+  const isDark = document.body.classList.contains('dark-theme');
+  if (isDark) {
+    document.body.classList.remove('dark-theme');
+    localStorage.setItem('sm_theme', 'light');
+    document.getElementById('themeSwitchBtn').textContent = '🌙';
+  } else {
+    document.body.classList.add('dark-theme');
+    localStorage.setItem('sm_theme', 'dark');
+    document.getElementById('themeSwitchBtn').textContent = '☀️';
+  }
+}
+
+function initTheme() {
+  const saved = localStorage.getItem('sm_theme') || 'dark';
+  if (saved === 'light') {
+    document.body.classList.remove('dark-theme');
+    document.getElementById('themeSwitchBtn').textContent = '🌙';
+  } else {
+    document.body.classList.add('dark-theme');
+    document.getElementById('themeSwitchBtn').textContent = '☀️';
+  }
+}
+
+function seDeconnecter() {
+  localStorage.clear();
+  window.location.href = 'index.html';
+}
+
+function showToast(msg, type='success') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="icon">${type==='success'?'✓':'✕'}</span> ${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.classList.add('show'), 10);
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${pageId}`).classList.add('active');
+  const btn = document.querySelector(`.nav-item[onclick="showPage('${pageId}')"]`);
+  if (btn) btn.classList.add('active');
+}
+
+async function initApp() {
+  document.getElementById('sidebarNom').textContent = currentUser;
+  document.getElementById('sidebarAvatar').textContent = currentUser.charAt(0).toUpperCase();
+  document.getElementById('sidebarRole').textContent = currentRole === 'admin' ? 'Administrateur' : 'Client';
+  
+  if (currentRole === 'admin') {
+    document.getElementById('sidebarAvatar').className = 'avatar admin';
+    document.getElementById('navAdmin').style.display = 'block';
+    document.getElementById('navClient').style.display = 'none';
+    showPage('dashboard');
+    fetchClients();
+  } else {
+    document.getElementById('sidebarAvatar').className = 'avatar client';
+    document.getElementById('navAdmin').style.display = 'none';
+    document.getElementById('navClient').style.display = 'block';
+    showPage('catalogue');
+    fetchNotifications();
+    setInterval(fetchNotifications, 30000); // Poll every 30 seconds
+  }
+
+  await fetchData();
+}
+
+async function fetchData() {
+  try {
+    document.getElementById('errorBanner').style.display = 'none';
+    
+    // Skeleton loading
+    const grid = document.getElementById('productGrid');
+    grid.innerHTML = Array(6).fill('<div class="skeleton-card"></div>').join('');
+
+    const resP = await fetch('/api/produits');
+    if (!resP.ok) throw new Error("API failed");
+    produits = await resP.json();
+    filteredProduits = [...produits];
+    
+    if (currentRole === 'admin') {
+      const resC = await fetch('/api/commandes');
+      commandes = await resC.json();
+    } else {
+      const resC = await fetch(`/api/commandes/me?clientId=${currentId}`);
+      commandes = await resC.json();
+    }
+    
+    renderAll();
+  } catch (e) {
+    document.getElementById('errorBanner').style.display = 'block';
+  }
+}
+
+function filterCategory(cat) {
+  activeCategory = cat;
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  applyFilters();
+}
+
+function searchProducts(query) {
+  searchQuery = query.toLowerCase();
+  applyFilters();
+}
+
+function applyFilters() {
+  filteredProduits = produits.filter(p => {
+    const matchCat = activeCategory === 'Tous' || p.categorie === activeCategory;
+    const matchQuery = p.nom.toLowerCase().includes(searchQuery);
+    return matchCat && matchQuery;
+  });
+  renderCatalogue();
+}
+
+function renderAll() {
+  if (currentRole === 'admin') {
+    renderDashboard();
+    renderProduitsAdmin();
+    renderCommandesAdmin();
+    renderStockAlerts();
+  } else {
+    renderCatalogue();
+    renderPanier();
+    renderMesCommandes();
+  }
+}
+
+// === ADMIN RENDERS ===
+function renderDashboard() {
+  document.getElementById('stat-produits').textContent = produits.length;
+  document.getElementById('stat-commandes').textContent = commandes.length;
+  const alertes = produits.filter(p => p.quantite < 3).length;
+  document.getElementById('stat-alertes').textContent = alertes;
+  
+  const rev = commandes.reduce((acc, c) => acc + c.total, 0);
+  document.getElementById('stat-revenus').textContent = rev.toFixed(3);
+  
+  const tbody = document.getElementById('dashTableBody');
+  tbody.innerHTML = produits.slice(0, 5).map(p => `
+    <tr>
+      <td>${p.emoji || '📦'} ${p.nom}</td>
+      <td>${p.prix.toFixed(3)}</td>
+      <td>${p.quantite}</td>
+      <td><span class="status ${p.quantite > 0 ? 'success' : 'error'}">${p.quantite > 0 ? 'En stock' : 'Rupture'}</span></td>
+    </tr>
+  `).join('');
+  
+  document.getElementById('nbCommandes').textContent = commandes.length;
+}
+
+function renderProduitsAdmin() {
+  const tbody = document.getElementById('produitsTableBody');
+  tbody.innerHTML = produits.map(p => `
+    <tr>
+      <td>${p.emoji || '📦'} ${p.nom}</td>
+      <td>${p.prix.toFixed(3)}</td>
+      <td>${p.quantite}</td>
+      <td><span class="status ${p.quantite > 0 ? 'success' : 'error'}">${p.quantite > 0 ? 'En stock' : 'Rupture'}</span></td>
+      <td>
+        <button class="btn btn-danger" onclick="supprimerProduit(${p.id})">Supprimer</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderCommandesAdmin() {
+  const tbody = document.getElementById('commandesTableBody');
+  if (commandes.length === 0) {
+    document.getElementById('noCommandes').style.display = 'block';
+    tbody.innerHTML = '';
+  } else {
+    document.getElementById('noCommandes').style.display = 'none';
+    tbody.innerHTML = commandes.map(c => {
+      const itemsHtml = c.items && c.items.length > 0 
+        ? c.items.map(i => `${i.quantite}x ${i.produit.nom}`).join('<br>')
+        : 'Aucun produit';
+      return `
+      <tr>
+        <td>#${c.id}</td>
+        <td>${c.client}</td>
+        <td style="max-width: 250px; line-height: 1.5; font-size: 13px; color: var(--text-muted);">${itemsHtml}</td>
+        <td>${c.total.toFixed(3)}</td>
+        <td>${c.date.split('.')[0]}</td>
+      </tr>
+      `;
+    }).join('');
+  }
+}
+
+function renderStockAlerts() {
+  const sec = document.getElementById('alertesSection');
+  const alerts = produits.filter(p => p.quantite < 3);
+  if (alerts.length === 0) {
+    sec.innerHTML = '<p style="padding:24px; text-align:center;">Aucune alerte de stock.</p>';
+  } else {
+    sec.innerHTML = alerts.map(p => `
+      <div style="background:var(--error); color:white; padding:16px; border-radius:8px; margin-bottom:12px; display:flex; justify-content:space-between;">
+        <span><strong>${p.nom}</strong> — Stock critique: ${p.quantite}</span>
+      </div>
+    `).join('');
+  }
+}
+
+// === CLIENT RENDERS ===
+function renderCatalogue() {
+  const grid = document.getElementById('productGrid');
+  if (filteredProduits.length === 0) {
+    grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; padding:40px;">Aucun produit trouvé.</p>';
+    return;
+  }
+  
+  grid.innerHTML = filteredProduits.map(p => `
+    <div class="product-card ${p.quantite === 0 ? 'out-of-stock' : ''}" onclick="${p.quantite > 0 ? `ajouterAuPanier(${p.id})` : ''}">
+      <div class="p-emoji">${p.emoji || '📦'}</div>
+      <div class="p-info">
+        <div class="p-name">${p.nom}</div>
+        <div class="p-price">${p.prix.toFixed(3)} DT</div>
+        <div class="p-stock">Stock: ${p.quantite > 0 ? p.quantite : '<span style="color:var(--error)">Épuisé</span>'}</div>
+      </div>
+      ${p.quantite > 0 ? '<div class="add-icon">+</div>' : ''}
+    </div>
+  `).join('');
+}
+
+function renderPanier() {
+  const itemsDiv = document.getElementById('panierItems');
+  document.getElementById('nbPanier').textContent = panier.length;
+  
+  if (panier.length === 0) {
+    itemsDiv.innerHTML = '';
+    document.getElementById('panierVide').style.display = 'block';
+    document.getElementById('panierTotal').style.display = 'none';
+    document.getElementById('panierBtns').style.display = 'none';
+  } else {
+    document.getElementById('panierVide').style.display = 'none';
+    document.getElementById('panierTotal').style.display = 'flex';
+    document.getElementById('panierBtns').style.display = 'flex';
+    
+    let total = 0;
+    itemsDiv.innerHTML = panier.map((item, index) => {
+      total += item.prix * item.qte;
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px dashed var(--surface-border);">
+          <div>
+            <div style="font-weight:600">${item.nom}</div>
+            <div style="font-size:13px; color:var(--text-muted)">${item.qte} x ${item.prix.toFixed(3)} DT</div>
+          </div>
+          <button class="btn btn-danger" style="padding:6px 12px" onclick="retirerDuPanier(${index})">✕</button>
+        </div>
+      `;
+    }).join('');
+    
+    document.getElementById('panierTotalVal').textContent = total.toFixed(3) + ' DT';
+  }
+}
+
+function renderMesCommandes() {
+  const tbody = document.getElementById('mesCommandesBody');
+  if (commandes.length === 0) {
+    document.getElementById('noMesCommandes').style.display = 'block';
+    tbody.innerHTML = '';
+  } else {
+    document.getElementById('noMesCommandes').style.display = 'none';
+    tbody.innerHTML = commandes.map(c => {
+      const itemsHtml = c.items && c.items.length > 0 
+        ? c.items.map(i => `${i.quantite}x ${i.produit.nom}`).join('<br>')
+        : 'Aucun produit';
+      return `
+      <tr>
+        <td>#${c.id}</td>
+        <td style="max-width: 250px; line-height: 1.5; font-size: 13px; color: var(--text-muted);">${itemsHtml}</td>
+        <td>${c.total.toFixed(3)}</td>
+        <td>${c.date.split('.')[0]}</td>
+      </tr>
+      `;
+    }).join('');
+  }
+}
+
+// === ACTIONS ===
+async function ajouterProduit() {
+  const nom = document.getElementById('pNom').value;
+  const prix = parseFloat(document.getElementById('pPrix').value);
+  const quantite = parseInt(document.getElementById('pQte').value);
+  const categorie = document.getElementById('pCat').value || 'Autre';
+  const emoji = document.getElementById('pEmoji').value || '📦';
+  
+  if (!nom || isNaN(prix) || isNaN(quantite)) {
+    showToast('Champs invalides', 'error');
+    return;
+  }
+  
+  try {
+    const res = await fetch('/api/produits', {
+      method: 'POST',
+      body: JSON.stringify({ nom, prix, quantite, categorie, emoji })
+    });
+    if (res.ok) {
+      showToast('Produit ajouté', 'success');
+      document.getElementById('pNom').value = '';
+      document.getElementById('pPrix').value = '';
+      document.getElementById('pQte').value = '';
+      document.getElementById('pCat').value = '';
+      document.getElementById('pEmoji').value = '';
+      await fetchData();
+    }
+  } catch (e) {
+    showToast('Erreur serveur', 'error');
+  }
+}
+
+async function supprimerProduit(id) {
+  try {
+    const res = await fetch(`/api/produits/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      showToast('Produit supprimé', 'success');
+      await fetchData();
+    }
+  } catch (e) {
+    showToast('Erreur serveur', 'error');
+  }
+}
+
+function ajouterAuPanier(id) {
+  const p = produits.find(x => x.id === id);
+  if (!p || p.quantite <= 0) return;
+  
+  const existing = panier.find(x => x.produitId === id);
+  if (existing) {
+    if (existing.qte < p.quantite) existing.qte++;
+    else showToast('Stock insuffisant', 'error');
+  } else {
+    panier.push({ produitId: id, nom: p.nom, prix: p.prix, qte: 1 });
+  }
+  renderPanier();
+  showToast(p.nom + ' ajouté au panier', 'success');
+}
+
+function retirerDuPanier(index) {
+  panier.splice(index, 1);
+  renderPanier();
+}
+
+function viderPanier() {
+  panier = [];
+  renderPanier();
+}
+
+function passerCommande() {
+  if (panier.length === 0) return;
+  
+  let total = 0;
+  const lines = panier.map(item => {
+    total += item.prix * item.qte;
+    return `<div class="recu-line"><span>${item.qte}x ${item.nom}</span><span>${(item.prix*item.qte).toFixed(3)} DT</span></div>`;
+  }).join('');
+  
+  document.getElementById('recuClient').textContent = "Client: " + currentUser;
+  document.getElementById('recuLines').innerHTML = lines;
+  document.getElementById('recuTotal').textContent = total.toFixed(3) + ' DT';
+  document.getElementById('recuModal').classList.add('open');
+}
+
+function fermerModal() {
+  document.getElementById('recuModal').classList.remove('open');
+}
+
+async function confirmerCommande() {
+  const btn = document.querySelector('#recuModal .btn-primary');
+  btn.textContent = 'Envoi...';
+  
+  const items = panier.map(item => ({
+    produitId: item.produitId,
+    quantite: item.qte,
+    prixUnitaire: item.prix
+  }));
+  
+  try {
+    const res = await fetch('/api/commande', {
+      method: 'POST',
+      body: JSON.stringify({ clientId: parseInt(currentId), items })
+    });
+    
+    if (res.ok) {
+      showToast('Commande validée !', 'success');
+      panier = [];
+      fermerModal();
+      await fetchData();
+      showPage('mescommandes');
+    } else {
+      showToast('Erreur commande', 'error');
+    }
+  } catch (e) {
+    showToast('Erreur serveur', 'error');
+  } finally {
+    btn.textContent = 'Confirmer ✓';
+  }
+}
+
+// === NOTIFICATIONS LOGIC ===
+
+async function fetchClients() {
+  try {
+    const res = await fetch('/api/clients');
+    if (res.ok) {
+      const clients = await res.json();
+      const select = document.getElementById('notifTarget');
+      select.innerHTML = '<option value="">Tous les clients (Diffusion générale)</option>' + 
+        clients.map(c => `<option value="${c.id}">${c.username}</option>`).join('');
+    }
+  } catch(e) {}
+}
+
+async function envoyerNotification() {
+  const titre = document.getElementById('notifTitre').value.trim();
+  const message = document.getElementById('notifMessage').value.trim();
+  const target = document.getElementById('notifTarget').value;
+  const clientId = target === "" ? null : parseInt(target);
+
+  if (!titre || !message) {
+    showToast('Le titre et le message sont requis', 'error');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/admin/notifications', {
+      method: 'POST',
+      body: JSON.stringify({ titre, message, clientId })
+    });
+    if (res.ok) {
+      showToast('Notification envoyée avec succès', 'success');
+      document.getElementById('notifTitre').value = '';
+      document.getElementById('notifMessage').value = '';
+      document.getElementById('notifTarget').value = '';
+    } else {
+      showToast('Erreur lors de l\'envoi', 'error');
+    }
+  } catch(e) {
+    showToast('Erreur serveur', 'error');
+  }
+}
+
+let allNotifs = [];
+
+async function fetchNotifications() {
+  if (currentRole !== 'client') return;
+  try {
+    const res = await fetch(`/api/client/notifications?clientId=${currentId}`);
+    if (res.ok) {
+      allNotifs = await res.json();
+      renderNotifications();
+    }
+  } catch(e) {}
+}
+
+function renderNotifications() {
+  const badge = document.getElementById('bellBadge');
+  const list = document.getElementById('notifList');
+  
+  const unreadCount = allNotifs.filter(n => !n.read).length; // Depending on JSON serialization, it might be isRead or read. 
+  // Wait, in Java we have isRead() which maps to "isRead" usually if using manual toJson, but let's check JSONUtils.
+  // In Notification.java: map.put("isRead", isRead);
+  const realUnreadCount = allNotifs.filter(n => !n.isRead).length;
+
+  if (realUnreadCount > 0) {
+    badge.textContent = realUnreadCount;
+    badge.style.display = 'block';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  if (allNotifs.length === 0) {
+    list.innerHTML = '<div style="padding:16px; text-align:center; color:var(--text-muted); font-size:13px;">Aucune notification</div>';
+    return;
+  }
+
+  list.innerHTML = allNotifs.map(n => `
+    <div class="notif-item ${n.isRead ? '' : 'unread'}" onclick="markNotifAsRead(${n.id})">
+      <div class="notif-title">${n.titre}</div>
+      <div class="notif-msg">${n.message}</div>
+      <div class="notif-date">${n.createdAt ? n.createdAt.substring(0, 16) : ''}</div>
+    </div>
+  `).join('');
+}
+
+function toggleNotifications() {
+  const dropdown = document.getElementById('notifDropdown');
+  dropdown.style.display = dropdown.style.display === 'none' ? 'flex' : 'none';
+}
+
+// Close dropdown if clicked outside
+document.addEventListener('click', (e) => {
+  if (currentRole === 'client') {
+    const wrapper = document.querySelector('.notifications-wrapper');
+    if (wrapper && !wrapper.contains(e.target)) {
+      document.getElementById('notifDropdown').style.display = 'none';
+    }
+  }
+});
+
+async function markNotifAsRead(id) {
+  const notif = allNotifs.find(n => n.id === id);
+  if (notif && notif.isRead) return; // Already read
+
+  try {
+    const res = await fetch(`/api/client/notifications/${id}/read`, { method: 'PUT' });
+    if (res.ok) {
+      fetchNotifications();
+    }
+  } catch(e) {}
+}
+
+</script>
+</body>
+</html>
