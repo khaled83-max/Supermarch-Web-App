@@ -1,0 +1,17 @@
+# IntelliJ IDEA
+.idea/
+out/
+*.iml
+
+# VS Code
+.vscode/
+
+# Environment Variables
+.env
+config.properties
+
+# Log files
+*.log
+
+# Compiled class files
+*.class

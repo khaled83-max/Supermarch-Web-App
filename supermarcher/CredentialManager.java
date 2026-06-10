@@ -4,7 +4,7 @@ import java.util.Properties;
 
 public class CredentialManager {
 
-    private static final String CONFIG_FILE = "config.properties";
+    private static final String CONFIG_FILE = ".env";
     private static Properties properties = new Properties();
 
     static {

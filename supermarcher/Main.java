@@ -11,13 +11,13 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.HashMap;
-import java.util.List;
+import java.util.List;u
 import java.util.Map;
 
 public class Main {
 
     private static final int PORT = 8081;
-    private static ProduitDAO produitDAO = new ProduitDAO();
+    private static ProditDAO produitDAO = new ProduitDAO();
     private static CommandeDAO commandeDAO = new CommandeDAO();
     private static LoginService loginService = new LoginService();
     private static NotificationDAO notificationDAO = new NotificationDAO();
